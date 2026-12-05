@@ -11,7 +11,7 @@ const audioBusy=()=>{const tk=T();if(tk&&tk.au&&!tk.au.paused)return true;return
 const mockRunning=()=>[...document.querySelectorAll('.mbar')].some(m=>!m.closest('[hidden]'));
 
 /* ---------- C3 sound & haptics ---------- */
-const soundOn=()=>LS.get('topikSound',1)!==0;
+const soundOn=()=>window.FX?window.FX.level()!=='off':LS.get('topikSound',1)!==0;
 const wrapBeep=()=>{const tk=T();if(!tk||tk._wrapped)return;const orig=tk.beep;tk.beep=ok=>{if(!soundOn()||audioBusy()||mockRunning())return;orig(ok)};tk._wrapped=1};
 const buzz=()=>{if(navigator.vibrate&&soundOn())try{navigator.vibrate(30)}catch(e){}};
 
@@ -34,7 +34,7 @@ function rareShow(c,isNew){const ov=document.createElement('div');ov.className='
   <div class="rex"><p class="ko">${esc(c.ex)}</p><p class="mini">${esc(c.exen)}</p></div>
   <div class="btns" style="justify-content:center"><button type="button" class="mini-a rpl">🔊 Hear it</button></div>
   <button type="button" class="startbtn ok">${isNew?'Keep it 📒':'Close'}</button><p class="mini">It’ll come back in your 📱 Clips so you remember it.</p></div>`;
-  document.body.appendChild(ov);ov.querySelector('.ok').onclick=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)ov.remove()};
+  document.body.appendChild(ov);ov.querySelector('.ok').onclick=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)ov.remove()};if(isNew&&window.FX)window.FX.sfx('spark');
   ov.querySelector('.rpl').onclick=()=>{A().need('aud_rare.js').then(()=>T().playWait('rare_'+c.id+'_k',false,true).then(()=>T().play('rare_'+c.id+'_x')))}}
 window.addEventListener('topik:listened',e=>{if(!window.RARE||mockRunning()||(e.detail&&e.detail.clips))return;if(Math.random()>1/12)return;
   const got=rareGot(),left=window.RARE.filter(c=>!got.includes(c.id));if(!left.length)return;const c=left[Math.floor(Math.random()*left.length)];
@@ -134,14 +134,14 @@ function paintToday(){const root=$('home');if(!root||root.hidden)return;const M=
     <details class="card fold habits" ${wasOpen?'open':''}><summary><b>📲 App &amp; habits</b> <span class="mini">plan · reminder · sound · install</span></summary>
      <p><b>📍 My plan</b><br><span class="mini">Pick a moment you already have every day.</span></p><p>When I <input class="ifin" value="${esc(plan)}" placeholder="sit down on the subway after work" style="width:100%;font-size:16px">, I’ll tap ▶ Start.</p><button type="button" class="ifsave">Save my plan</button>
      <p><b>📅 Daily reminder</b><br><span class="mini">Adds a repeating event to your phone’s calendar. No account needed.</span></p><input type="time" class="ictime" value="19:00"> <button type="button" class="icsbtn">📅 Add a daily reminder</button>
-     <p><b>🔊 Sounds &amp; vibration</b> <button type="button" class="sndt">${soundOn()?'On: tap to turn off':'Off: tap to turn on'}</button><br><span class="mini">Never plays over Korean audio or during mocks.</span></p>
+     <div id="fx-set"></div>
      <p><b>📲 Put it on your home screen</b><br><span class="mini">iPhone: open this page in Safari → Share → “Add to Home Screen”. Android: Chrome ⋮ → “Install app” / “Add to Home screen”. Your progress lives in the browser, so after installing, move it with this code:</span></p>
      <div class="btns"><button type="button" class="expb">📤 Copy my progress code</button><button type="button" class="impb">📥 Load a progress code</button></div><textarea class="impt" rows="3" hidden placeholder="Paste the code here" style="width:100%"></textarea><button type="button" class="impgo" hidden>Load it (replaces progress on this device)</button>
      <p class="mini">If the 🎒 playlist stops when your screen locks, use “⬇ Download (.mp3)” on the playlist and play the file instead.</p></details>`;
     if(!un)af.querySelector('.clipcard').onclick=e=>{e.preventDefault();toast('🔒 Clips unlock after today’s Review + Gym (with the Deep item).')};
     af.querySelector('.ifsave').onclick=()=>{LS.set('topikIfThen',af.querySelector('.ifin').value.trim());toast('📍 Saved. It shows under the Start button.');paintToday()};
     af.querySelector('.icsbtn').onclick=()=>icsFile(af.querySelector('.ictime').value);
-    af.querySelector('.sndt').onclick=e=>{LS.set('topikSound',soundOn()?0:1);e.currentTarget.textContent=soundOn()?'On: tap to turn off':'Off: tap to turn on'};
+    if(window.FX)window.FX.paint(af,M);
     af.querySelector('.expb').onclick=async e=>{const c=exportCode();try{await navigator.clipboard.writeText(c);toast('📤 Copied! Paste it into the installed app.')}catch(x){const t=af.querySelector('.impt');t.hidden=false;t.value=c;t.select();toast('Select all and copy the code shown.')}};
     af.querySelector('.impb').onclick=()=>{af.querySelector('.impt').hidden=false;af.querySelector('.impgo').hidden=false};
     af.querySelector('.impgo').onclick=()=>{const ok=importCode(af.querySelector('.impt').value);if(ok){toast('📥 Progress loaded!');setTimeout(()=>location.reload(),800)}else toast('That code didn’t work. Copy it again.')}}}

@@ -82,8 +82,8 @@ function intro(S,M){const ov=document.createElement('div');ov.className='sov';
 function goStep(S){const id=S.steps[S.i];if(id==null){finish();return}const t=task(id);if(!t){S.i++;LS.set(SK,S);goStep(S);return}
   const h=t.href==='#home'?'#home':t.href;if(location.hash!==h)location.hash=h;else window.dispatchEvent(new HashChangeEvent('hashchange'));setTimeout(paintPill,60)}
 function next(){const S=getS();if(!S)return;if(window.ENGAGE)window.ENGAGE.buzz();showWhy=false;lastKey='';S.i++;LS.set(SK,S);if(S.i>=S.steps.length)finish();else goStep(S)}
-function finish(){LS.set(SK,null);if(window.ENGAGE){window.ENGAGE.credit();window.ENGAGE.buzz()}const st=LS.get('topikStreak',{n:0,last:null});
-  pill.hidden=true;confetti();const ov=document.createElement('div');ov.className='sov';
+function finish(){const S0=getS();LS.set(SK,null);if(window.ENGAGE){window.ENGAGE.credit();window.ENGAGE.buzz()}const st=LS.get('topikStreak',{n:0,last:null});
+  pill.hidden=true;if(window.FX&&window.FX.endPanel&&window.FX.endPanel(S0,st))return;confetti();const ov=document.createElement('div');ov.className='sov';
   ov.innerHTML=`<div class="scard pop"><div class="big">🎉</div><h2 class="ht">Session done!</h2><p>${st.n>1?`🔥 <b>${st.n}-day streak.</b> `:''}Sleeping on it is part of learning.</p><p>One more, hands-free: 🎒 your Replay playlist (~15 min) on your next walk or commute. It doesn’t count toward your streak, so a missed walk never breaks it.</p><button type="button" class="startbtn pl">🎒 Play my playlist</button><button type="button" class="mini-a ok">Back to Today</button></div>`;
   document.body.appendChild(ov);ov.querySelector('.ok').onclick=()=>{ov.remove();location.hash='#home';window.dispatchEvent(new HashChangeEvent('hashchange'))};ov.querySelector('.pl').onclick=()=>{ov.remove();location.hash='#gym-play'}}
 window.SESSION={start:startSession,next,finish};

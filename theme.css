@@ -1,0 +1,142 @@
+/* ===== V1 "Neon Seoul comic" theme. Active only with html.neon (off in Classic, paper routes and test-day mode).
+   Rule: no halftone, offset or glow on or behind Korean text. Study panels stay plain, solid and high-contrast. ===== */
+html.neon{--bg:light-dark(#f4f3ff,#0a0c1b);--ink:light-dark(#12131f,#f1f3ff);--soft:light-dark(#4a4e66,#a9b0d4);--blue:light-dark(#3a24d6,#5fe6ff);--panel:light-dark(#ecebff,#171b38);--line:light-dark(#cfd0ea,#2b3366);--card:light-dark(#ffffff,#121630);--okbg:light-dark(#e6fbef,#0f2a1d);--ok:light-dark(#11804a,#53f2a0);--coral:light-dark(#c81f5a,#ff7ab6);--coralbg:light-dark(#fff0f6,#2c1024);
+  --nm:#ff2e9a;--nc:#00e1ff;--ny:#ffe14d;--inkline:light-dark(#12131f,#3a4380)}
+html.neon body{background:var(--bg)}
+html.neon body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1200px 600px at 110% -10%,color-mix(in srgb,var(--nm) 14%,transparent),transparent 60%),radial-gradient(900px 500px at -20% 110%,color-mix(in srgb,var(--nc) 12%,transparent),transparent 60%)}
+/* ink outlines + chunky depth on containers (no effects inside) */
+html.neon :where(.card,.tk,.hub,.clipcard.locked,.goalseg button,.scard){border:2px solid var(--inkline);box-shadow:0 4px 0 var(--inkline)}
+html.neon :where(.tk.tdone){border-color:var(--ok);box-shadow:0 4px 0 color-mix(in srgb,var(--ok) 70%,#000)}
+/* press-down buttons */
+html.neon :where(button,.startbtn,.nextcard){border-radius:14px;transition:transform .08s,box-shadow .08s}
+html.neon :where(button:not(.mini-a):not(.rcc):not([role=radio])){border:2px solid var(--inkline);box-shadow:0 3px 0 var(--inkline)}
+html.neon :where(button:not(:disabled):active,.startbtn:active){transform:translateY(3px);box-shadow:0 0 0 var(--inkline)}
+html.neon :where(button.pri,.startbtn){background:var(--blue);color:light-dark(#fff,#071022);border-color:var(--inkline)}
+/* hero: neon gradient + halftone (the hero holds no Korean study text) */
+html.neon .hero{background:linear-gradient(135deg,#2a1287,#7a1fd0 55%,#ff2e9a);border:2px solid #12131f;box-shadow:0 6px 0 #12131f,0 14px 40px color-mix(in srgb,var(--nm) 35%,transparent)}
+html.neon .hero::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(rgba(255,255,255,.22) 1.2px,transparent 1.6px);background-size:9px 9px;-webkit-mask-image:linear-gradient(200deg,#000 0%,transparent 55%);mask-image:linear-gradient(200deg,#000 0%,transparent 55%)}
+html.neon .hero .startbtn{background:var(--ny);color:#12131f;border:2px solid #12131f;box-shadow:0 5px 0 #12131f}
+html.neon .hero .startbtn:active{transform:translateY(4px);box-shadow:0 1px 0 #12131f}
+html.neon .ring .rfg{stroke:var(--ny)}
+/* misprint offset ONLY on English/number headings (JS marks any heading containing Hangul with .hasko) */
+html.neon :where(.hero .ht,.pt,.rtxt,.meter .dot+*):not(.hasko){text-shadow:-2px 0 var(--nm),2px 0 var(--nc)}
+html.neon .pt:not(.hasko){letter-spacing:.5px}
+/* neon skyline */
+html.neon .sky .bd{fill:rgba(8,6,30,.75)}
+html.neon .sky rect.on{fill:var(--nc);filter:drop-shadow(0 0 1.5px var(--nc))}
+html.neon .sky rect.on:nth-of-type(3n){fill:var(--nm);filter:drop-shadow(0 0 1.5px var(--nm))}
+html.neon .sky rect.on:nth-of-type(5n){fill:var(--ny);filter:drop-shadow(0 0 1.5px var(--ny))}
+/* nav */
+html.neon .bnav{border-top:2px solid var(--inkline)}
+html.neon .bnav a.on{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+html.neon .bnav a:active .bi{transform:scale(.82)}
+.bnav a.bounce .bi{animation:tbounce .35s cubic-bezier(.3,1.8,.5,1)}
+@keyframes tbounce{40%{transform:translateY(-6px) scale(1.2)}}
+html.neon .clipcard{border:2px solid #12131f;box-shadow:0 5px 0 #12131f}
+html.neon .spill{border:2px solid var(--inkline);box-shadow:0 5px 0 var(--inkline)}
+/* Korean study panels: guaranteed plain */
+html.neon :where(.ko,.cline,.cscr,.opt,.o,.lk){text-shadow:none;filter:none}
+
+/* ===== effects (all disabled under html.fxoff = paper routes / test-day) ===== */
+.fxflash{position:fixed;inset:0;pointer-events:none;z-index:9990;border-radius:0;animation:fxf .5s ease-out forwards}
+.fxflash.ok{box-shadow:inset 0 0 0 4px #2bf28f,inset 0 0 40px rgba(43,242,143,.45)}
+.fxflash.no{box-shadow:inset 0 0 0 3px #ff4d6d,inset 0 0 30px rgba(255,77,109,.3)}
+@keyframes fxf{to{opacity:0}}
+.fxburst{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);z-index:9991;pointer-events:none;transform:translateX(-50%);font:400 26px/1 Jua,'Noto Sans KR',sans-serif;padding:8px 16px;border:2.5px solid #12131f;border-radius:14px;background:#ffe14d;color:#12131f;box-shadow:0 4px 0 #12131f;animation:fxb .6s cubic-bezier(.2,1.6,.4,1) forwards;white-space:nowrap}
+.fxburst.no{background:#ffd1dc}
+@keyframes fxb{0%{transform:translateX(-50%) scale(.4) rotate(-6deg);opacity:0}25%{transform:translateX(-50%) scale(1.08) rotate(2deg);opacity:1}75%{opacity:1}100%{transform:translateX(-50%) translateY(-10px) scale(1);opacity:0}}
+.fxp{position:fixed;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:9991;animation:fxp .55s ease-out forwards}
+@keyframes fxp{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+.fxshake{animation:fxs .3s}
+@keyframes fxs{20%{transform:translateX(-4px)}50%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
+/* V8 wipe */
+.fxwipe{position:fixed;inset:0;z-index:9989;pointer-events:none;background:linear-gradient(115deg,transparent 0 30%,#12131f 30% 34%,var(--nm,#ff2e9a) 34% 40%,var(--nc,#00e1ff) 40% 44%,transparent 44%);background-size:300% 100%;animation:fxw .18s linear forwards}
+@keyframes fxw{from{background-position:100% 0}to{background-position:0 0}}
+/* V2 boot */
+.fxboot{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#0a0c1b;animation:fxbo .15s ease-in .85s forwards;cursor:pointer}
+.fxboot svg{width:120px;height:120px;overflow:visible}
+.fxboot path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:fxdr .13s linear forwards;filter:drop-shadow(0 0 6px #00e1ff)}
+.fxboot .bt{position:absolute;bottom:22%;color:#a9b0d4;font:400 15px Jua,sans-serif;letter-spacing:2px;opacity:0;animation:fxfi .2s .55s forwards}
+@keyframes fxdr{to{stroke-dashoffset:0}}
+@keyframes fxbo{to{opacity:0;transform:scale(1.04)}}
+@keyframes fxfi{to{opacity:1}}
+/* V3 end panel */
+.fxend .scard{position:relative;overflow:hidden}
+.fxend .ttl2{font:400 34px/1.15 Jua,'Noto Sans KR',sans-serif;margin:.2em 0 0}
+.fxend .ttl2 span{cursor:pointer;border-bottom:2px dotted currentColor}
+.fxend .eng{font:800 13px/1 system-ui,sans-serif;letter-spacing:4px;color:var(--nm,#ff2e9a);margin:.5em 0 1em}
+.fxend .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.fxend .stats div{border:2px solid var(--inkline,var(--line));border-radius:14px;padding:8px 6px;background:var(--panel)}
+.fxend .stats b{display:block;font:400 26px Jua,sans-serif}
+.fxend .stats small{opacity:.8}
+.fxend .inkb{position:absolute;inset:-40%;background:radial-gradient(circle,color-mix(in srgb,var(--nm,#ff2e9a) 22%,transparent) 0 20%,transparent 21%),radial-gradient(circle at 70% 30%,color-mix(in srgb,var(--nc,#00e1ff) 20%,transparent) 0 12%,transparent 13%);animation:fxink .7s ease-out forwards;pointer-events:none;z-index:0}
+.fxend .scard>*:not(.inkb){position:relative;z-index:1}
+@keyframes fxink{from{transform:scale(.2);opacity:1}to{transform:scale(1);opacity:.55}}
+/* log off CRT */
+.fxcrt{position:fixed;inset:0;z-index:10000;background:#000;display:grid;place-items:center;color:#a9b0d4;text-align:center}
+.fxcrt .scr{position:absolute;inset:0;background:var(--bg);animation:crt .55s ease-in forwards}
+@keyframes crt{60%{transform:scale(1,.004);filter:brightness(3)}100%{transform:scale(0,.004);filter:brightness(5)}}
+.fxcrt .msg{opacity:0;animation:fxfi .3s .6s forwards;padding:20px}
+/* V6 HUD */
+.fxhud{position:fixed;left:0;right:0;top:0;z-index:30;height:40px;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 6px) 12px 4px;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.fxhud .segs{flex:1;display:flex;gap:4px;min-width:0}
+.fxhud .seg{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.fxhud .seg i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.fxhud .seg.done i{width:100%;background:var(--ok)}
+.fxhud .seg.cur i{width:45%}
+html.neon .fxhud .seg.cur i{background:linear-gradient(90deg,var(--nm),var(--nc))}
+.fxhud .snm{font-size:12px;font-weight:700;max-width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxhud svg{width:26px;height:26px;flex:none}
+.fxhud .rg{fill:none;stroke:var(--line);stroke-width:4}.fxhud .rf{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+.fxhud .tm{font-size:11px;font-variant-numeric:tabular-nums;min-width:30px}
+body.hudon .topbar{top:40px}
+body.hudon{padding-top:40px}
+/* V9 break */
+.fxbrk .big2{font:400 48px Jua,sans-serif;font-variant-numeric:tabular-nums;margin:.2em 0}
+/* V10 mascot */
+.fxmas,.hero>.fxmas{position:absolute;top:10px;right:10px;width:54px;height:60px;z-index:2;pointer-events:none}
+.fxmas svg{width:100%;height:100%;overflow:visible}
+.fxmas.cheer svg{animation:mjump 1.6s ease-in-out infinite}
+.fxmas.sleep svg{animation:mbreath 3s ease-in-out infinite}
+@keyframes mjump{0%,60%,100%{transform:none}70%{transform:translateY(-6px) rotate(-4deg)}80%{transform:translateY(0)}}
+@keyframes mbreath{50%{transform:scale(1.03,.97)}}
+.hero .hrow{padding-right:58px}
+.fxend .fxmas{position:relative;top:auto;right:auto;margin:0 auto -4px;width:70px;height:78px}
+/* V11 equalizer on the play button */
+button.eqon{position:relative;padding-right:34px!important}
+button.eqon::after{content:"";position:absolute;right:10px;top:50%;width:16px;height:14px;margin-top:-7px;background:linear-gradient(currentColor,currentColor) 0 100%/3px 40% no-repeat,linear-gradient(currentColor,currentColor) 6px 100%/3px 80% no-repeat,linear-gradient(currentColor,currentColor) 12px 100%/3px 55% no-repeat;animation:eq .7s steps(4) infinite}
+html.neon button.eqon{box-shadow:0 0 0 2px var(--nc),0 0 14px color-mix(in srgb,var(--nc) 60%,transparent)}
+@keyframes eq{25%{background-size:3px 90%,3px 30%,3px 70%}50%{background-size:3px 50%,3px 100%,3px 35%}75%{background-size:3px 75%,3px 55%,3px 95%}}
+.whoon{outline:2.5px solid var(--nc,#00b8d4);outline-offset:2px;border-radius:8px;background:color-mix(in srgb,var(--nc,#00b8d4) 18%,transparent)}
+/* test-day banner + settings */
+.fxset select{font-size:16px}
+.fxtd{border:2px dashed var(--line);border-radius:16px;padding:10px 14px;margin:10px 0}
+/* off switches */
+html.fxoff :is(.fxflash,.fxburst,.fxp,.fxwipe,.fxmas){display:none!important}
+html.fxoff button.eqon::after{display:none}
+html.fxoff button.eqon{padding-right:revert!important;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.fxwipe,.fxp{display:none}.fxburst{animation:fxfade .6s forwards}.fxflash{animation:fxf .6s forwards}button.eqon::after{animation:none}.fxmas svg{animation:none!important}.fxend .inkb{animation:none;opacity:.4}@keyframes fxfade{0%,70%{opacity:1}100%{opacity:0}}}
+/* ===== tactile pass ===== */
+/* katana-slash wipe: an ink band plus a bright cut line */
+.fxwipe i{position:absolute;left:-20%;right:-20%;top:50%;height:2px;background:#fff;box-shadow:0 0 10px #fff,0 0 22px var(--nc,#00e1ff);transform:rotate(-24deg) scaleX(0);transform-origin:0 50%;animation:fxcut .16s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes fxcut{to{transform:rotate(-24deg) scaleX(1);opacity:.2}}
+/* sword glint at the tap point on a right answer */
+.fxglint{position:fixed;width:70px;height:3px;margin:-1.5px 0 0 -35px;z-index:9992;pointer-events:none;background:linear-gradient(90deg,transparent,#fff 45%,#fff 55%,transparent);box-shadow:0 0 12px #fff,0 0 20px #2bf28f;transform:rotate(-30deg) scaleX(.1);animation:fxgl .35s ease-out forwards}
+@keyframes fxgl{40%{transform:rotate(-30deg) scaleX(1.3);opacity:1}100%{transform:rotate(-30deg) scaleX(1.6);opacity:0}}
+/* every tappable card presses down like a button */
+html.neon :where(.hub,.tk a.tkrow,.clipcard,.nextcard,a.card){transition:transform .08s,box-shadow .08s}
+html.neon :where(.hub:active,.clipcard:active,a.card:active,.nextcard:active){transform:translateY(3px);box-shadow:0 1px 0 var(--inkline)}
+html.neon .tk:has(a.tkrow:active){transform:translateY(3px);box-shadow:0 1px 0 var(--inkline)}
+/* staggered entry */
+.fxin{animation:fxin .2s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--fi,0) * 35ms)}
+@keyframes fxin{from{opacity:0;transform:translateY(8px)}}
+/* neon section labels and hub tags */
+html.neon .tlh{display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:1.5px;font-size:13px;color:var(--soft)}
+html.neon .tlh::before{content:"";width:18px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--nm),var(--nc));flex:none}
+html.neon .htag{background:var(--ny);color:#12131f;border:1.5px solid #12131f;font-weight:800}
+/* HUD segment flash when a step completes */
+.fxhud .seg.done i{animation:segf .5s ease-out}
+@keyframes segf{0%{filter:brightness(2.2)}}
+html.fxoff .fxglint,html.fxoff .fxin{display:revert;animation:none}
+html.fxoff .fxglint{display:none}
+@media (prefers-reduced-motion:reduce){.fxin,.fxglint,.fxwipe i{animation:none}.fxglint{display:none}}

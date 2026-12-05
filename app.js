@@ -7,7 +7,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= audio ================= */
 const au=new Audio();let plStop=null;
 const setStop=f=>{plStop=f};
-const play=(name,slow,keep)=>{if(!keep&&plStop)plStop();au.pause();au.src=(window.AUD&&window.AUD[name])||('a/'+name+'.mp3');au.playbackRate=typeof slow==='number'?slow:slow?0.7:1;au.preservesPitch=true;return au.play().catch(()=>{})};
+const play=(name,slow,keep)=>{try{window.dispatchEvent(new CustomEvent('topik:play',{detail:name}))}catch(e){}if(!keep&&plStop)plStop();au.pause();au.src=(window.AUD&&window.AUD[name])||('a/'+name+'.mp3');au.playbackRate=typeof slow==='number'?slow:slow?0.7:1;au.preservesPitch=true;return au.play().catch(()=>{})};
 const playWait=(name,slow,keep)=>new Promise(res=>{let d=false,t=null;const fin=()=>{if(!d){d=true;clearTimeout(t);res()}};
   const arm=()=>{clearTimeout(t);const dur=isFinite(au.duration)&&au.duration>0?au.duration:30;t=setTimeout(fin,dur/(au.playbackRate||1)*1000+1500)};
   au.onloadedmetadata=arm;au.onended=fin;au.onerror=fin;t=setTimeout(fin,90000);play(name,slow,keep);if(au.readyState>=1)arm()});
@@ -24,7 +24,7 @@ const store=(k,s)=>{try{localStorage.setItem(k,JSON.stringify([...s]))}catch(e){
 
 /* ================= fx ================= */
 let AC=null;
-const beep=ok=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[523,659,784]:[220,180]).forEach((f,n)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+n*.09);g.gain.exponentialRampToValueAtTime(ok?.18:.08,t+n*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n*.09+.18);o.connect(g).connect(AC.destination);o.start(t+n*.09);o.stop(t+n*.09+.2)})}catch(e){}};
+const beep=ok=>(window.TK&&window.TK.beep!==beep)?window.TK.beep(ok):beep0(ok);const beep0=ok=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[523,659,784]:[220,180]).forEach((f,n)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+n*.09);g.gain.exponentialRampToValueAtTime(ok?.18:.08,t+n*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n*.09+.18);o.connect(g).connect(AC.destination);o.start(t+n*.09);o.stop(t+n*.09+.2)})}catch(e){}};
 const burst=(el,sym)=>{const r=el.getBoundingClientRect();const box=document.createElement('div');box.className='conf';document.body.appendChild(box);
   const cx=r.left+r.width/2,cy=r.top+Math.min(r.height/2,240);
   for(let n=0;n<16;n++){const s=document.createElement('span');s.textContent=['🎉','⭐','✨',sym||'🌟'][n%4];s.style.left=cx+'px';s.style.top=cy+'px';box.appendChild(s);
