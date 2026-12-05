@@ -116,7 +116,7 @@ function logOff(M){if(audioBusy()){window.ENGAGE&&window.ENGAGE.toast('🎒 Your
 
 /* ---------- V3 end panel ---------- */
 function countUp(el,to,suf){if(RM()){el.textContent=to+(suf||'');return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(to*k)+(suf||'');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function endPanel(S0,st){if(td()||isPaper())return false;glx();
+function endPanel(S0,st){if(td()||isPaper()||document.querySelector('#fxsheet.open'))return false;glx();
   const mins=S0&&S0.t0?Math.max(1,Math.round((Date.now()-S0.t0)/60000)):null;const n=LS.get('topikFxN',{d:null,n:0}),items=n.d===day()?n.n:0;
   const L=A()?A().lisGet():{},t0=new Date();t0.setHours(0,0,0,0);const tl=Object.values(L).filter(x=>x.t>=t0.getTime()&&x.r!=null);const pct=tl.length?Math.round(tl.filter(x=>x.r===2).length/tl.length*100):null;
   const heard=Math.round(heardDays(1));const pl=(n,a,b)=>n===1?a:b;
@@ -124,7 +124,7 @@ function endPanel(S0,st){if(td()||isPaper())return false;glx();
   const stats=[[first,'','first-try right'],[stk,'',pl(stk,'new sticker','new stickers')],[mins,'',pl(mins,'minute','minutes')],[heard,'','min heard'],[st.n,'',pl(st.n,'day streak 🔥','day streak 🔥')]].filter(x=>x[0]!=null&&x[0]>0).slice(0,4);
   const ov=document.createElement('div');ov.className='sov fxend';
   ov.innerHTML=`<div class="scard pop"><div class="inkb"></div><div class="fxmas cheer">${mascot('cheer')}</div><p class="ttl2"><span data-w="오늘">오늘</span> <span data-w="학습">학습</span> <span data-w="완료">완료</span>!</p><p class="eng">SESSION CLEAR</p><p class="mini">Tap a word for its meaning.</p>
-   <div class="stats">${stats.map((s,i)=>`<div><b data-to="${s[0]}" data-suf="${s[1]}">0${s[1]}</b><small>${s[2]}</small></div>`).join('')}</div>
+   <div class="stats">${stats.map((s,i)=>`<div><b data-to="${s[0]}" data-suf="${s[1]}">0${s[1]}</b><small>${s[2]}</small></div>`).join('')}</div>${(()=>{const st2=LS.get('topikStreak',{});return st2.last===day()?'':'<p class="mini stk"><a href="#gym">🔥 Your streak counts once Review + one Gym set are done today.</a></p>'})()}
    <p class="mini">One more, hands-free: 🎒 your Replay playlist (~15 min) on your next walk or commute. It doesn’t count toward your streak.</p>
    <button type="button" class="startbtn pl">🎒 Play my playlist</button><button type="button" class="mini-a ok">Back to Today</button></div>`;
   document.body.appendChild(ov);ov.querySelectorAll('[data-to]').forEach(b=>countUp(b,+b.dataset.to,b.dataset.suf));

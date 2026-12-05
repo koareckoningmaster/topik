@@ -18,7 +18,7 @@ function tools(){const s=ensureSheet(),box=s.querySelector('.shtools');const bs=
   box.querySelectorAll('[data-px]').forEach(p=>p.onclick=()=>{const b=bs[+p.dataset.px];b.click();setTimeout(()=>{p.textContent=b.textContent.trim()},60);if(b.id==='twbtn')s._close()})}
 function open(part){const s=ensureSheet();
   if(part==='guide'&&!s.querySelector('.shguide').children.length){location.hash='#home';setTimeout(()=>open('guide'),600);return}
-  tools();s.hidden=false;requestAnimationFrame(()=>s.classList.add('open'));
+  document.querySelectorAll('.sov:not(.ob)').forEach(o=>o.remove());tools();s.hidden=false;requestAnimationFrame(()=>s.classList.add('open'));
   if(part==='guide'){const g=s.querySelector('.shguide');setTimeout(()=>g.scrollIntoView({block:'start'}),RM()?0:200)}}
 window.SHEET={open,close:()=>sheet&&sheet._close()};
 function hookGear(){const g=document.querySelector('.topbar .gear');if(g&&!g._ui){g._ui=1;g.onclick=e=>{e.preventDefault();document.body.classList.remove('toolsopen');open()}}}
@@ -60,10 +60,10 @@ function weekCells(M){const c=[];const neon=document.documentElement.classList.c
 
 /* ---------- B5 checkpoint timer: plain paper, no effects, one soft end tone ---------- */
 const FULL=[['1교시 · 듣기 (listening)',60],['1교시 · 쓰기 (writing)',50],['2교시 · 읽기 (reading)',70]];
-const TIMERS={'1_0':{n:'Official 64회 · baseline',s:[['듣기 1–20',24],['읽기 1–20',22,'22 min = target pace · the real test’s pace is 28']]},
- '2_0':{n:'Official 35회',s:[['듣기 1–20',24]]},'3_0':{n:'Official 36회',s:[['듣기 1–20',24]]},'4_0':{n:'Official 37회',s:[['듣기 1–20',24]]},'5_0':{n:'Official 41회',s:[['듣기 1–20',24]]},
- '6_0':{n:'Official 83회 · full paper',s:FULL},'7_0':{n:'Official 47회',s:[['듣기 1–30',36]]},'8_0':{n:'Official 102회',s:[['듣기 1–30',36]]},
- '9_0':{n:'Official 35회',s:[['듣기 21–30',12]]},'10_0':{n:'Official 36회',s:[['듣기 21–30',12]]},'11_0':{n:'Official 91회 · full paper',s:FULL},'12_1':{n:'Official 96회 · full paper',s:FULL}};
+const TIMERS={'1_0':{n:'Official 64회 · baseline 듣기+읽기 1–20',s:[['듣기 1–20',24],['읽기 1–20',22,'22 min = target pace · the real test’s pace is 28']]},
+ '2_0':{n:'Official 35회 · 듣기 1–20',s:[['듣기 1–20',24]]},'3_0':{n:'Official 36회 · 듣기 1–20',s:[['듣기 1–20',24]]},'4_0':{n:'Official 37회 · 듣기 1–20',s:[['듣기 1–20',24]]},'5_0':{n:'Official 41회 · 듣기 1–20',s:[['듣기 1–20',24]]},
+ '6_0':{n:'Official 83회 · full paper',s:FULL},'7_0':{n:'Official 47회 · 듣기 1–30',s:[['듣기 1–30',36]]},'8_0':{n:'Official 102회 · 듣기 1–30',s:[['듣기 1–30',36]]},
+ '9_0':{n:'Official 35회 · 듣기 21–30',s:[['듣기 21–30',12]]},'10_0':{n:'Official 36회 · 듣기 21–30',s:[['듣기 21–30',12]]},'11_0':{n:'Official 91회 · full paper',s:FULL},'12_1':{n:'Official 96회 · full paper',s:FULL}};
 function timer(key,li){const T0=TIMERS[key];let k=0,left=T0.s[0][1]*60,iv=null;document.body.classList.add('timing');
   const ov=document.createElement('div');ov.className='cptmr';ov.setAttribute('role','dialog');document.body.appendChild(ov);
   const fmt=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');

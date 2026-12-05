@@ -314,3 +314,14 @@ h1.pt>.lic .ico{width:22px;height:22px}
 .peekw{display:flex;justify-content:flex-end;margin:16px 0 4px}
 .peekw .peekb{background:none!important;border:0!important;box-shadow:none!important;color:var(--blue);font-size:14px;font-weight:600;padding:4px 0}
 .opts.mq{margin-top:8px}
+
+/* round C fixes */
+.pcl{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:4px 0 0;min-height:18px}
+.pcl .pc{margin-left:auto;white-space:nowrap}
+.pcl .lagain{font-size:13px;font-weight:700;color:var(--coral);margin:0}
+.lagain{display:inline}
+.cptmr{background:light-dark(#fff,#111318);color:light-dark(#111,#eceef5)}
+.cptmr button{background:transparent;color:inherit;border-color:light-dark(#111,#c9ccd8)}
+.cptmr .tnx.due{background:light-dark(#111,#eceef5);color:light-dark(#fff,#111318)}
+.cptmr .tpn,.cptmr .tnote,.cptmr .tcx{color:light-dark(#555,#a3a9b8)}
+.fxend .stk{margin:4px 0 8px}
