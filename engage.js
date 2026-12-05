@@ -92,23 +92,29 @@ function renderClip(host,c,counted){const api=A();let counted1=false;const cnt=(
 window.EXTRA=window.EXTRA||{};window.EXTRA.clips={build:clips,rebuild:true};
 
 /* ---------- C7 score meter ---------- */
-function scoreMeter(){const MS=LS.get('topikMS',{}),MK=LS.get('topikMockScore',{});const pts=[];
+function scoreData(){const MS=LS.get('topikMS',{}),MK=LS.get('topikMockScore',{});const pts=[];
   const full=(k,lab)=>{if(MS[k]&&MS[k].score!=null)pts.push({v:+MS[k].score,lab})};full('6_0','week-6 paper');full('11_0','week-11 paper');full('12_1','official 96회');
   if(MK.F&&MK.F.total!=null)pts.push({v:+MK.F.total,lab:'full paper'});
   let range=null;const est=(lr,lab)=>({lo:lr+30+10,hi:lr+30+35,lab});
   if(MS['1_0']&&MS['1_0'].score!=null)range=est(+MS['1_0'].score,'week-1 baseline (estimate)');
   if(MK['3']&&MK['3'].lr!=null)range=est(+MK['3'].lr,'3급 mock (estimate)');
-  const last=pts.length?pts[pts.length-1]:null;if(!last&&!range)return `<div class="card meter"><b>🎯 Your TOPIK score</b><p class="mini">Shows up after your first timed checkpoint (the week-1 baseline). Only timed papers count here, never practice.</p></div>`;
-  const base=MS['1_0']&&MS['1_0'].score!=null?(+MS['1_0'].score+30+22):null;const x=v=>Math.max(0,Math.min(100,v/300*100));
-  return `<div class="card meter"><b>🎯 Your TOPIK score</b><div class="mbar2"><span class="tick" style="left:${x(120)}%"><i>3급 120</i></span><span class="tick" style="left:${x(150)}%"><i>4급 150</i></span>${range&&!last?`<span class="rng" style="left:${x(range.lo)}%;width:${x(range.hi)-x(range.lo)}%"></span>`:''}${last?`<span class="dot" style="left:${x(last.v)}%"></span>`:''}</div>
-  <p class="mini">${last?`Latest timed score: <b>${last.v}</b> (${last.lab})${base!=null?` · <b>${last.v-base>=0?'+':''}${last.v-base}</b> since baseline`:''}`:`About <b>${range.lo}–${range.hi}</b> from your ${range.lab}. Guessing on 21–50 plus the 51–53 template are included.`}</p></div>`}
+  const base=MS['1_0']&&MS['1_0'].score!=null?(+MS['1_0'].score+30+22):null;return {last:pts.length?pts[pts.length-1]:null,range,base}}
+/* A8: score bar to 150, inside the hero. Only timed papers move it. */
+function heroScore(){const {last,range,base}=scoreData();const x=v=>Math.max(0,Math.min(100,v/300*100));
+  const ticks=`<span class="tick" style="left:${x(120)}%"><i>3급 120</i></span><span class="tick t4" style="left:${x(150)}%"><i>4급 150</i></span>`;
+  if(!last&&!range)return `<a class="hscore empty" href="#home" data-cpjump><span class="hsl">🎯 Your TOPIK score</span><span class="hbar dashed">${ticks}</span><span class="hsn">Week-1 baseline unlocks this ›</span></a>`;
+  return `<div class="hscore"><span class="hsl">🎯 Your TOPIK score</span>${last?`<b class="hsv" data-to="${last.v}">${last.v}</b>`:`<b class="hsv">${range.lo}–${range.hi}</b>`}<span class="hbar">${ticks}${range&&!last?`<span class="rng" style="left:${x(range.lo)}%;width:${x(range.hi)-x(range.lo)}%"></span>`:''}${last?`<span class="dot" style="left:${x(last.v)}%"></span>`:''}</span><span class="hsn">${last?`${esc(last.lab)}${base!=null?` · ${last.v-base>=0?'+':''}${last.v-base} since baseline`:''}`:`estimated from your ${esc(range.lab.replace(/ \(estimate\)/,''))}`} · only timed papers count</span></div>`}
+window.HEROSCORE=heroScore;
 
-/* ---------- C4 skyline ---------- */
+/* ---------- C4 skyline, A10: windows = listening (1 per 10 min heard this week), building outlines = units, checkpoints, mocks, essays ---------- */
 function skyline(){const d=A().done().size,MS=Object.keys(LS.get('topikMS',{})).length,mk=LS.get('topikMocksTaken',[]).length,es=LS.get('topikEssayN',0);const lit=d+MS+mk+es;
-  const B=[[4,7],[9,10],[15,6],[20,12],[26,8],[31,14],[37,9],[42,11],[48,7],[53,13],[59,8],[64,10],[70,6],[75,12],[81,9],[86,7]];let w=0;
-  const win=(x,h)=>{let s='';for(let r=0;r<Math.floor(h/2.5);r++)for(let c=0;c<2;c++){w++;s+=`<rect x="${x+0.8+c*1.6}" y="${30-h+1.5+r*2.5}" width="1" height="1.2" class="${w<=lit?'on':''}"/>`}return s};
-  const bs=B.map(([x,h])=>`<rect x="${x}" y="${30-h}" width="4.2" height="${h}" class="bd"/>${win(x,h)}`).join('');
-  return `<svg viewBox="0 0 94 31" preserveAspectRatio="xMidYMax slice"><g>${bs}</g><rect x="88" y="10" width="1.2" height="20" class="bd"/><circle cx="88.6" cy="9" r="1.8" class="bd ${lit>=40?'on':''}"/><text x="88.6" y="5.5" class="sg">서울</text></svg><span class="skyt">${lit} light${lit===1?'':'s'} on in your Seoul</span>`}
+  const heard=window.FX&&window.FX.heardWeek?window.FX.heardWeek():0,wl=Math.min(21,Math.floor(heard/10));
+  const B=[[4,7],[9,10],[15,6],[20,12],[26,8],[31,14],[37,9],[42,11],[48,7],[53,13],[59,8],[64,10],[70,6],[75,12],[81,9],[86,7]];
+  const W=[];B.forEach(([x,h],bi)=>{for(let r=0;r<Math.floor(h/2.5);r++)for(let c=0;c<2;c++)W.push({x:x+0.8+c*1.6,y:30-h+1.5+r*2.5})});
+  const order=W.map((_,i)=>i).sort((a,b)=>((a*37)%W.length)-((b*37)%W.length));const on=new Set(order.slice(0,wl));
+  const bs=B.map(([x,h],bi)=>`<rect x="${x}" y="${30-h}" width="4.2" height="${h}" class="bd ${bi<lit?'lit':''}"/>`).join('')+W.map((w,i)=>`<rect x="${w.x}" y="${w.y}" width="1" height="1.2" class="${on.has(i)?'on':''}"/>`).join('');
+  const cap=heard<10?'💡 10 minutes of listening lights your first window':`👂 ${Math.round(heard)} / 210 min heard this week`;
+  return `<svg viewBox="0 0 94 31" preserveAspectRatio="xMidYMax slice"><g>${bs}</g><rect x="88" y="10" width="1.2" height="20" class="bd"/><circle cx="88.6" cy="9" r="1.8" class="bd ${heard>=210?'on':''}"/><text x="88.6" y="5.5" class="sg">서울</text></svg><span class="skyt">${cap}</span>`}
 
 /* ---------- C9 if-then + reminder ---------- */
 function icsFile(time){const [h,m]=(time||'19:00').split(':');const d=new Date();d.setDate(d.getDate()+1);d.setHours(+h,+m,0,0);const p=n=>String(n).padStart(2,'0');const dt=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
@@ -121,16 +127,16 @@ function importCode(code){try{const o=JSON.parse(decodeURIComponent(escape(atob(
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 /* ---------- Today additions ---------- */
-function paintToday(){const root=$('home');if(!root||root.hidden)return;const M=window.TODAY();if(!M)return;wrapBeep();credit();
+function paintToday(){paintToday0();if(window.UI)window.UI.today()}
+function paintToday0(){const root=$('home');if(!root||root.hidden)return;const M=window.TODAY();if(!M)return;wrapBeep();credit();
   const st=streakFix();const hk=root.querySelector('.hero .hk');if(hk&&!hk.dataset.eng){hk.dataset.eng=1;if(/🔥 \d+-day streak/.test(hk.innerHTML))hk.innerHTML=hk.innerHTML.replace(/🔥 \d+-day streak/,`🔥 ${st.n}-day streak`);else if(st.n>1)hk.insertAdjacentHTML('beforeend',` · 🔥 ${st.n}-day streak`);if(st.fz)hk.insertAdjacentHTML('beforeend',` <span title="Streak freezes: each covers one missed day">· 🧊×${st.fz}</span>`)}
-  const sky=$('hero-sky');if(sky)sky.innerHTML=skyline();
+  const sky=$('hero-sky');if(sky)sky.innerHTML=skyline();{const hero=root.querySelector('.hero');if(hero&&!hero.querySelector('.hscore')){const anchor=hero.querySelector('.startbtn,.hs2');(anchor||sky).insertAdjacentHTML(anchor?'afterend':'beforebegin',heroScore())}const hj=root.querySelector('[data-cpjump]');if(hj)hj.onclick=e=>{e.preventDefault();const c=root.querySelector('.tk.cpk');c&&c.scrollIntoView({block:'center',behavior:'smooth'})}}
   const plan=LS.get('topikIfThen','');const hi=$('hero-if');if(hi&&plan){hi.hidden=false;hi.textContent=`📍 When I ${plan}, I tap ▶ Start.`}
   const g=$('eng-goal');if(g){const md=M.mode;g.innerHTML=`<div class="goalseg" role="radiogroup" aria-label="Today’s goal">${[['short','🌱','Short','~30′'],['normal','🔥','Normal','~65′'],['intense','🚀','Intense','~90′']].map(([k,i,l,t])=>`<button type="button" role="radio" aria-checked="${md===k}" class="${md===k?'on':''}" data-mode="${k}" ${k==='short'&&!M.shortOK?'disabled':''}><span>${i}</span><b>${l}</b><small>${t}</small></button>`).join('')}</div>
     <p class="mini goaln">${md==='short'?`🌱 Short day: Review + Gym + Deep item${M.essayDue?' (+ this week’s essay if it’s late)':''}. It still counts for your streak. ${2-M.shortUsed-(1)} more short day${2-M.shortUsed-1===1?'':'s'} left this week.`:md==='intense'?'🚀 Intense: Normal + bonus listening, then 📱 Clips. No extra new units.':M.shortOK?'Busy day? Pick 🌱 Short: it still keeps your streak.':(M.cpToday?'🌱 Short isn’t available on a checkpoint day.':'You’ve used both short days this week: Normal today.')}</p>`;
     g.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const k=b.dataset.mode;LS.set('topikGoalMode',{mode:k});if(k==='short'){const SD=LS.get('topikShortDays',[]),wk=Math.floor(M.day/7);if(!SD.some(x=>x.d===today())){SD.push({d:today(),w:wk});LS.set('topikShortDays',SD)}}else{LS.set('topikShortDays',LS.get('topikShortDays',[]).filter(x=>x.d!==today()))}window.dispatchEvent(new HashChangeEvent('hashchange'))})}
-  const af=$('eng-after');if(af){const un=clipsUnlocked(M),used=clipsUsed();const wasOpen=!!af.querySelector('.habits[open]');
-    af.innerHTML=`<a class="clipcard ${un?'':'locked'}" href="${un?'#clips':'#home'}" ${un?'':'aria-disabled="true"'}><span class="cci">📱</span><span class="ccb"><b>Clips</b><span>${un?(used>=CLIPCAP?'✓ Done for today':`Swipe through ${CLIPCAP-used} quick cards: listening, words, review`):'Unlocks after Review + Gym. Extra practice, never instead of them.'}</span></span><span class="tkc">${un?'›':'🔒'}</span></a>
-    ${scoreMeter()}
+  const af=$('eng-after');if(af){const AQ=x=>af.querySelector(x)||document.querySelector('#fxsheet '+x);const un=clipsUnlocked(M),used=clipsUsed();const wasOpen=!!af.querySelector('.habits[open]');
+    af.innerHTML=`<a class="clipcard ${un?'':'locked'}" href="${un?'#clips':'#home'}" ${un?'':'aria-disabled="true"'}><span class="cci">📱</span><span class="ccb"><b>Clips</b><span>${un?(used>=CLIPCAP?'✓ Done for today':`Swipe through ${CLIPCAP-used} quick cards: listening, words, review`):(()=>{const k=(M.rvDone?1:0)+(A().logToday('gym')>0&&A().logToday('deep')>0?1:0);return `Unlocks after Review + Gym (with its Deep item).<span class="ulk"><i style="width:${k*50}%"></i></span><small>${k} of 2 unlocked</small>`})()}</span></span><span class="tkc">${un?'›':(window.ICON?window.ICON('lock'):'🔒')}</span></a>
     <details class="card fold habits" ${wasOpen?'open':''}><summary><b>📲 App &amp; habits</b> <span class="mini">plan · reminder · sound · install</span></summary>
      <p><b>📍 My plan</b><br><span class="mini">Pick a moment you already have every day.</span></p><p>When I <input class="ifin" value="${esc(plan)}" placeholder="sit down on the subway after work" style="width:100%;font-size:16px">, I’ll tap ▶ Start.</p><button type="button" class="ifsave">Save my plan</button>
      <p><b>📅 Daily reminder</b><br><span class="mini">Adds a repeating event to your phone’s calendar. No account needed.</span></p><input type="time" class="ictime" value="19:00"> <button type="button" class="icsbtn">📅 Add a daily reminder</button>
@@ -139,12 +145,12 @@ function paintToday(){const root=$('home');if(!root||root.hidden)return;const M=
      <div class="btns"><button type="button" class="expb">📤 Copy my progress code</button><button type="button" class="impb">📥 Load a progress code</button></div><textarea class="impt" rows="3" hidden placeholder="Paste the code here" style="width:100%"></textarea><button type="button" class="impgo" hidden>Load it (replaces progress on this device)</button>
      <p class="mini">If the 🎒 playlist stops when your screen locks, use “⬇ Download (.mp3)” on the playlist and play the file instead.</p></details>`;
     if(!un)af.querySelector('.clipcard').onclick=e=>{e.preventDefault();toast('🔒 Clips unlock after today’s Review + Gym (with the Deep item).')};
-    af.querySelector('.ifsave').onclick=()=>{LS.set('topikIfThen',af.querySelector('.ifin').value.trim());toast('📍 Saved. It shows under the Start button.');paintToday()};
-    af.querySelector('.icsbtn').onclick=()=>icsFile(af.querySelector('.ictime').value);
+    AQ('.ifsave').onclick=()=>{LS.set('topikIfThen',AQ('.ifin').value.trim());toast('📍 Saved. It shows under the Start button.');paintToday()};
+    AQ('.icsbtn').onclick=()=>icsFile(AQ('.ictime').value);
     if(window.FX)window.FX.paint(af,M);
-    af.querySelector('.expb').onclick=async e=>{const c=exportCode();try{await navigator.clipboard.writeText(c);toast('📤 Copied! Paste it into the installed app.')}catch(x){const t=af.querySelector('.impt');t.hidden=false;t.value=c;t.select();toast('Select all and copy the code shown.')}};
-    af.querySelector('.impb').onclick=()=>{af.querySelector('.impt').hidden=false;af.querySelector('.impgo').hidden=false};
-    af.querySelector('.impgo').onclick=()=>{const ok=importCode(af.querySelector('.impt').value);if(ok){toast('📥 Progress loaded!');setTimeout(()=>location.reload(),800)}else toast('That code didn’t work. Copy it again.')}}}
+    AQ('.expb').onclick=async e=>{const c=exportCode();try{await navigator.clipboard.writeText(c);toast('📤 Copied! Paste it into the installed app.')}catch(x){const t=AQ('.impt');t.hidden=false;t.value=c;t.select();toast('Select all and copy the code shown.')}};
+    AQ('.impb').onclick=()=>{AQ('.impt').hidden=false;AQ('.impgo').hidden=false};
+    AQ('.impgo').onclick=()=>{const ok=importCode(AQ('.impt').value);if(ok){toast('📥 Progress loaded!');setTimeout(()=>location.reload(),800)}else toast('That code didn’t work. Copy it again.')}}}
 window.ENGAGE={credit,buzz,toast,paintToday};
 window.addEventListener('hashchange',()=>setTimeout(()=>{wrapBeep();const h=location.hash.slice(1);document.body.classList.toggle('clipson',h==='clips');if(!h||h==='home')paintToday();credit()},70));
 setTimeout(()=>{wrapBeep();paintToday();document.body.classList.toggle('clipson',location.hash==='#clips');const tk=T();if(tk&&tk.au){tk.au.addEventListener('play',()=>document.body.classList.add('audplay'));['pause','ended'].forEach(ev=>tk.au.addEventListener(ev,()=>document.body.classList.remove('audplay')))}},200);

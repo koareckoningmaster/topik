@@ -27,7 +27,7 @@ const pill=document.createElement('div');pill.className='spill';pill.hidden=true
 const cnt=k=>{const v=LS.get(k,[]);return Array.isArray(v)?v.length:0};
 const unitDone=lv=>{const U=window['L'+lv+'U']||[],d=new Set(LS.get('topikL3',[]));return [U.filter(u=>d.has(u.id)).length,U.length]};
 const bar=(a,b)=>`<span class="prow"><span class="pbar"><i style="--w:${b?Math.round(a/b*100):0}%"></i></span><span class="pn">${a}/${b}</span></span>`;
-const hubCard=(href,ic,t,sub,prog,tag)=>`<a class="hub" href="${href}"><span class="hi">${ic}</span><span class="hb"><b>${t}</b><span>${sub}</span>${prog||''}</span>${tag?`<span class="htag">${tag}</span>`:''}<span class="tkc">›</span></a>`;
+const hubCard=(href,ic,t,sub,prog,tag)=>`<a class="hub" href="${href}"><span class="hi">${ic}</span><span class="hb"><b>${t}</b><span>${sub}</span>${prog||''}</span>${tag?`<span class="htag ${tag==='now'?'now':''}">${tag}</span>`:''}<span class="tkc">›</span></a>`;
 function learn(root){const wk=(window.TODAY?window.TODAY().wk:1);
   const [a3,b3]=unitDone(3),[a4,b4]=unitDone(4),[a5,b5]=unitDone(5),[a6,b6]=unitDone(6);
   root.innerHTML=`<main class="wrap hubw"><h1 class="pt">📚 Learn</h1><p class="sub">Everything in the app, in the order you’ll need it. Your daily session picks the next thing for you, so come here only to explore or redo.</p>
@@ -88,17 +88,18 @@ function finish(){const S0=getS();LS.set(SK,null);if(window.ENGAGE){window.ENGAG
   document.body.appendChild(ov);ov.querySelector('.ok').onclick=()=>{ov.remove();location.hash='#home';window.dispatchEvent(new HashChangeEvent('hashchange'))};ov.querySelector('.pl').onclick=()=>{ov.remove();location.hash='#gym-play'}}
 window.SESSION={start:startSession,next,finish};
 let lastDone=null,lastKey='',showWhy=false;
-function paintPill(){const S=getS();if(!S){pill.hidden=true;document.body.classList.remove('insession');lastKey='';return}
+function paintPill(){const S=getS();if(!S){pill.hidden=true;document.body.classList.remove('insession','onstep');lastKey='';return}
   const id=S.steps[S.i];const t=task(id);if(!t){pill.hidden=true;return}
-  const dn=!!t.done,away=location.hash!==t.href&&t.href!=='#home'&&!(t.id==='gym'&&location.hash.startsWith('#gym')),key=[S.i,dn,away,showWhy,t.sub].join('|');
-  document.body.classList.add('insession');pill.hidden=false;if(key===lastKey)return;lastKey=key;
-  if(dn&&lastDone===false&&!RM){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump');if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}}
-  lastDone=dn;pill.classList.toggle('ok',dn);pill.classList.toggle('two',dn||showWhy);
-  const nt=task(S.steps[S.i+1]);
-  pill.innerHTML=`<div class="sp1"><span class="spn">${S.i+1}/${S.steps.length}</span><button type="button" class="spt" aria-expanded="${showWhy}">${dn?'✅ ':''}${t.ic} ${esc(t.t)}</button>${away?`<a class="mini-a spgo" href="${t.href}">Back to it</a>`:''}${dn?'':'<button type="button" class="mini-a skip">Skip</button>'}<button type="button" class="nx">${dn?(nt?'Next ›':'Finish 🎉'):'I’m done ›'}</button></div>
-  ${dn||showWhy?`<div class="sp2"><span class="sph">${dn?(nt?`Next: ${nt.ic} ${esc(nt.t)}`:'That was the last step!'):esc(t.why||'')}</span></div>`:''}
-  <div class="spbar"><i style="width:${Math.round(((S.i+(dn?1:0))/S.steps.length)*100)}%"></i></div>`;
-  pill.querySelector('.nx').onclick=next;const sk=pill.querySelector('.skip');if(sk)sk.onclick=next;pill.querySelector('.spt').onclick=()=>{showWhy=!showWhy;paintPill()}}
+  const dn=!!t.done,away=location.hash!==t.href&&t.href!=='#home'&&!(t.id==='gym'&&location.hash.startsWith('#gym')),key=[S.i,dn,away,showWhy,t.sub,location.hash].join('|');
+  document.body.classList.add('insession');document.body.classList.toggle('onstep',!away);pill.hidden=false;if(key===lastKey)return;lastKey=key;
+  if(dn&&lastDone===false&&!RM){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump');if(navigator.vibrate&&(!window.FX||window.FX.level()!=='off'))try{navigator.vibrate(30)}catch(e){}}
+  lastDone=dn;pill.classList.toggle('ok',dn);pill.classList.toggle('away',away);pill.classList.toggle('two',!away&&showWhy&&!dn);
+  const nt=task(S.steps[S.i+1]);const ko=x=>{const m=x&&x.sub&&x.sub.match(/[-(가-힣][^·,|]*[가-힣][^·,|]*/);return m?' · '+esc(m[0].trim().slice(0,16)):''};
+  if(away){pill.innerHTML=`<a class="resume" href="${t.href}">↩ Resume · ${esc(t.t)}</a>`;return}
+  pill.innerHTML=`<div class="sp1">${dn?'':'<button type="button" class="mini-a skip">Skip</button>'}<button type="button" class="nx">${dn?(nt?`Next: ${nt.ic} ${esc(nt.t)}${ko(nt)} ›`:'Finish 🎉'):'I’m done ›'}</button></div>
+  ${showWhy&&!dn?`<div class="sp2"><span class="sph">${esc(t.why||'')}</span></div>`:''}`;
+  pill.querySelector('.nx').onclick=next;const sk=pill.querySelector('.skip');if(sk)sk.onclick=next}
+window.PILLWHY=()=>{showWhy=!showWhy;lastKey='';paintPill()};
 setInterval(()=>{if(getS())paintPill()},1500);
 
 /* ---------- onboarding ---------- */

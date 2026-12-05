@@ -1,0 +1,220 @@
+/* ===== UI round A (unanimous). Global rules still apply: Korean study text plain, audio first, paper for timed work. ===== */
+/* A1 Korean wraps at spaces */
+body{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+/* A16 motion tokens */
+:root{--e-out:cubic-bezier(.2,.8,.2,1);--e-spring:cubic-bezier(.34,1.56,.64,1);--d1:120ms;--d2:200ms;--d3:320ms;--d4:560ms;
+  --fd:"Chakra Petch","Do Hyeon","Noto Sans KR",system-ui,sans-serif;--fg:"Chakra Petch","Noto Sans KR",system-ui,sans-serif}
+
+/* ---------- A15 type system (neon only) ---------- */
+html.neon :is(h1,h2.sec,h3,.ttx,.ht,.pt,.fxend .ttl2,.g,.pk){font-family:var(--fd);font-weight:700;letter-spacing:0}
+html.neon h1{font-size:34px;line-height:1.1}
+html.neon h2.sec{font-size:26px;line-height:1.15;margin:28px 0 6px}
+html.neon h3{font-size:20px}
+html.neon .ttx{font-size:20px}
+html.neon .ht{font-size:26px}
+/* grammar forms are study content: Noto Sans KR 700, never Do Hyeon */
+html.neon :is(#b1,#b2) :is(h1,h2,h3,.g,.pk,.ht),html.neon :is(.g,.pk){font-family:var(--fg)}
+html.neon :is(.rtxt,.fxend .stats b,.fxhud .tm,.tkm,.hsv,.wkv,.big2){font-family:"Chakra Petch",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700}
+html.neon :is(.tkb b,.hb b){font-family:var(--fg);font-size:16px;font-weight:700}
+html.neon :is(.tkb span,.hb span:not(.prow):not(.startl)){font-size:14px}
+html.neon :is(.hk,.tkm,.tlh){font-size:12px}
+html.neon .tlh{font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;letter-spacing:.14em}
+html.neon .startbtn{font-family:var(--fg);font-weight:700;font-size:20px}
+html.neon .startbtn small{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:500;font-size:12px}
+html.neon :is(.fxend .ttl2){font-size:34px}
+/* misprint only on the hero title */
+html.neon :where(.pt,.rtxt):not(.hasko){text-shadow:none}
+html.neon .hero .ht:not(.hasko){text-shadow:-1.5px 0 var(--nm),1.5px 0 var(--nc)}
+
+/* ---------- A2 fixes ---------- */
+.hero .startbtn small{color:#12131f;opacity:.72}
+html.neon button:not(:disabled):active{transform:translateY(3px);box-shadow:0 0 0 var(--inkline)}
+html.neon .card.meter{display:none}
+
+/* ---------- A13 depth tiers + color jobs (neon only) ---------- */
+html.neon{--t1:light-dark(#12131f,#2e3870)}
+/* Tier 0: information (flat) */
+html.neon :where(.card:not(a),details.fold,.eli5box,.fxend .stats div,.how,.notice){border:1px solid light-dark(#e3e3f3,#222a52);box-shadow:0 1px 2px rgba(18,19,31,.06);border-radius:18px}
+/* Tier 1: tappable */
+html.neon :where(.tk,.hub,.goalseg button,.clipcard.locked,a.card,.nextcard,.howrow,.wkc){border:1.5px solid var(--t1);box-shadow:0 3px 0 var(--t1);border-radius:16px}
+html.neon :where(button:not(.mini-a):not(.rcc):not([role=radio]):not(.pri):not(.startbtn):not(.chip):not(.snm):not(.hmore):not(.shh)){border:1.5px solid var(--t1);box-shadow:0 3px 0 var(--t1)}
+html.neon :where(.opts button){border:1.5px solid var(--t1);box-shadow:0 3px 0 var(--t1)}
+/* Tier 2: the one primary action */
+html.neon :where(.startbtn,button.pri,.spill .nx){border:2px solid #12131f;box-shadow:0 5px 0 #12131f}
+/* accent jobs: yellow = reward / now, tags neutral */
+html.neon .htag{background:light-dark(#ecebff,#232a55);color:light-dark(#4a4e66,#a9b0d4);border:0;font-weight:700}
+html.neon .htag.now{background:var(--ny);color:#12131f;border:1.5px solid #12131f}
+html.neon .hub.due{border-color:var(--nc);box-shadow:0 3px 0 var(--nc),0 0 0 3px color-mix(in srgb,var(--nc) 25%,transparent)}
+
+/* ---------- A14 icons ---------- */
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.bnav .bi .ico{width:24px;height:24px}
+html.neon .icot{--tc:var(--soft)}
+html.neon .icot.t-c{--tc:#00b8d8}html.neon .icot.t-m{--tc:#e0258a}html.neon .icot.t-v{--tc:#7b6bff}html.neon .icot.t-g{--tc:#1fa866}html.neon .icot.t-y{--tc:#d9a800}
+html.neon :is(.tki,.hi).icot{color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}
+html.neon .bnav a{position:relative}
+html.neon .bnav a.on{background:none}
+html.neon .bnav a.on::before{content:"";position:absolute;top:0;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:0 0 3px 3px;background:var(--blue)}
+html.neon .path button>span.icot{color:inherit}
+.clipcard .tkc .ico{width:20px;height:20px}
+
+/* ---------- A3 + A23 listening item ---------- */
+.game>h2.sec:first-child{margin-top:2px}
+.gs>.cnt{margin:0 0 4px;font-size:12px}
+.ihead .src{font-size:12px}
+.ihead .iq{margin:6px 0 2px}
+.listen{display:block;margin:8px 0}
+.listen>button.pri.big{width:100%;min-height:52px;font-size:18px}
+.crow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}
+.crow .chip{min-height:40px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:700;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+html.neon .crow .chip{border-color:var(--t1);box-shadow:0 2px 0 var(--t1)}
+.pc{margin-left:auto;display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--soft)}
+.pc .dots{display:inline-flex;gap:3px}.pc .dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
+.pc .dots i.on{background:var(--blue);border-color:var(--blue)}.pc .dots i.over{border-style:dashed}
+.lfoot{margin:10px 0 0}.lfoot .lf1{display:inline;margin:0;font-size:13px;color:var(--soft)}
+.lfoot details.scene{display:inline}.lfoot details.scene>summary{display:inline;font-size:13px;color:var(--soft);font-weight:600}
+.lfoot details.scene[open]{display:block}
+.lfoot details.scr{margin-top:8px}
+.peekw .peekb{font-size:13px}
+/* A21 script now playing (after answering only: the script is closed before) */
+.script .ln.nowp{border-left:3px solid var(--nc,#00b8d4);padding-left:8px}
+.script .ln.nowp::before{content:"👂 "}
+
+/* ---------- A4 session chrome ---------- */
+body.onstep .bnav{display:none}
+body.onstep .topbar{display:none}
+body.onstep{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.insession{scroll-padding-bottom:96px}
+.spill:not(.away){bottom:calc(env(safe-area-inset-bottom) + 10px);padding:6px;border-radius:18px}
+.spill .sp1{display:flex;gap:8px;align-items:center;padding:0}
+.spill .sp1 .skip{flex:none;padding:0 10px;min-height:44px;color:var(--soft)}
+.spill .sp1 .nx{flex:1;min-height:44px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:none}
+.spill.ok .nx{animation:pulse1 .6s var(--e-out)}
+@keyframes pulse1{50%{transform:scale(1.03)}}
+.spill .sp2{padding:6px 4px 2px;font-size:13px;color:var(--soft)}
+.spill .spbar{display:none}
+.spill.away{left:auto;right:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);padding:0;border:2px solid var(--nc,#00b8d4);border-radius:22px;box-shadow:0 0 0 3px color-mix(in srgb,var(--nc,#00b8d4) 28%,transparent),0 8px 20px rgba(0,0,0,.25);animation:chipin var(--d3) var(--e-out)}
+.spill .resume{display:block;height:44px;line-height:44px;padding:0 16px;font-weight:800;text-decoration:none;color:var(--ink);white-space:nowrap;max-width:70vw;overflow:hidden;text-overflow:ellipsis}
+@keyframes chipin{from{transform:translateY(16px);opacity:0}}
+/* HUD */
+.fxhud .snm{background:none;border:0;padding:0 2px;color:inherit;font:700 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:none}
+.fxhud .hmore{background:none;border:0;box-shadow:none;color:inherit;font-size:20px;line-height:1;width:32px;height:32px;padding:0;flex:none}
+.fxhud .seg{position:relative;overflow:visible}.fxhud .seg i{border-radius:3px}
+.fxhud .seg.sp b{position:absolute;right:-3px;top:-13px;font-size:10px;line-height:1}
+/* A7 step-done sweep */
+.fxhud .seg.done i{background:linear-gradient(90deg,var(--ok),var(--ok)) 0 0/100% 100% no-repeat;animation:segsw .3s var(--e-out)}
+@keyframes segsw{from{background-size:0 100%;filter:brightness(1.8)}}
+
+/* ---------- A5 room for the bar ---------- */
+body.onstep main{padding-bottom:24px}
+
+/* ---------- A6 answer badge (the Korean word only fades) ---------- */
+.fxburst{display:none}
+.fxbadge{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 52px);transform:translateX(-50%);z-index:9991;pointer-events:none;display:flex;align-items:center;gap:8px}
+.fxbadge .bdg{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid #12131f;box-shadow:0 3px 0 #12131f;animation:bdg .9s var(--e-spring) forwards}
+.fxbadge.ok .bdg{background:#2bf28f}.fxbadge.no .bdg{background:#ff4d6d}
+.fxbadge svg{width:24px;height:24px;fill:none;stroke:#12131f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fxbadge .bwd{font:700 18px/1 "Noto Sans KR",sans-serif;padding:8px 12px;border-radius:12px;background:light-dark(#fff,#12131f);color:light-dark(#12131f,#fff);border:1.5px solid light-dark(#12131f,#3a4380);animation:bwd .9s linear forwards}
+@keyframes bdg{0%{transform:scale(.4)}33%{transform:scale(1.1)}45%{transform:scale(1)}70%{transform:none;opacity:1}100%{transform:translateY(-8px);opacity:0}}
+@keyframes bwd{0%{opacity:0}15%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.fxflash.ok{box-shadow:inset 0 0 0 3px #2bf28f,inset 0 0 24px rgba(43,242,143,.35)}
+.fxflash.no{box-shadow:inset 0 0 0 3px #ff4d6d,inset 0 0 24px rgba(255,77,109,.25)}
+html.fxoff .fxbadge{display:none}
+
+/* ---------- A8 score bar in the hero ---------- */
+.hscore{display:block;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:rgba(10,8,40,.35);color:#fff;text-decoration:none;position:relative;z-index:1}
+.hscore .hsl{font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.9}
+.hscore .hsv{float:right;font-size:20px;line-height:1}
+.hscore .hbar{position:relative;display:block;height:10px;border-radius:5px;background:rgba(255,255,255,.18);margin:22px 0 6px}
+.hscore .hbar.dashed{background:none;border:1.5px dashed rgba(255,255,255,.5)}
+.hscore .tick{position:absolute;top:-4px;width:2px;height:18px;background:rgba(255,255,255,.7)}
+.hscore .tick i{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:11px;font-style:normal;white-space:nowrap;opacity:.9}
+.hscore .tick.t4{background:#ffe14d}.hscore .tick.t4 i{color:#ffe14d;font-weight:700}
+.hscore .dot{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#00e1ff;border:2px solid #fff;box-shadow:0 0 10px #00e1ff}
+.hscore .rng{position:absolute;top:0;height:10px;border-radius:5px;background:rgba(0,225,255,.55)}
+.hscore .hsn{display:block;font-size:12px;opacity:.85}
+/* ---------- A9 week strip ---------- */
+.wkstrip{display:flex;gap:6px;margin:10px 0 0;position:relative;z-index:1}
+.wkc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;padding:4px 2px;border-radius:12px;background:rgba(10,8,40,.35);color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.25)}
+html.neon .wkc{border:1.5px solid rgba(255,255,255,.25);box-shadow:none}
+.wkc .wkv{font-size:16px;font-weight:700;line-height:1.1}.wkc .wkl{font-size:11px;opacity:.85}
+.wkc.on{background:#2bf28f;color:#12131f;border-color:#12131f}
+/* A10 skyline: lit building outlines */
+.sky rect.bd.lit{stroke:#00e1ff;stroke-width:.35}
+.hero{padding-bottom:78px}
+
+/* ---------- A11 checkpoint card ---------- */
+.tk.cpk{border:3px solid var(--nm,#d63c9a)!important;box-shadow:0 4px 0 color-mix(in srgb,var(--nm,#d63c9a) 70%,#000)!important;position:relative;padding-top:4px}
+.tk.cpk .cptag{display:inline-block;margin:8px 12px 0;padding:2px 8px;border-radius:6px;background:var(--nm,#d63c9a);color:#fff;font:700 11px/1.4 "Chakra Petch",system-ui,sans-serif;letter-spacing:.12em}
+.tk.cpk .tkm{font-size:20px!important;font-weight:700}
+.tk.cpk .tkb span{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip}
+.tk.cpk .btns{padding:0 12px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tk.cpk .cpin{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.tk.cpk .cpsave,.tk.cpk .cpdone{min-height:44px}
+.cpq.incard{margin:0;padding:0 12px 12px;font-size:13px;color:var(--soft)}
+.cpq.incard .cptoday{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;margin:0 0 6px;font-weight:800;color:#fff;background:var(--nm,#d63c9a);border-radius:12px;text-decoration:none}
+.tk.cpk.tdone{border-color:var(--ok)!important;box-shadow:0 3px 0 var(--ok)!important}
+.tk.cpk.tdone .cptag{background:var(--ok)}
+
+/* ---------- A12 declutter ---------- */
+.goalseg{gap:6px}
+.goalseg button{flex-direction:row!important;min-height:40px!important;padding:0 8px!important;gap:6px!important;border-radius:12px!important}
+.goalseg button span{font-size:16px!important}.goalseg button small{display:none}
+.tk.tdone:not(.cpk) .tkrow{min-height:48px;padding-top:4px;padding-bottom:4px}
+.tk.tdone:not(.cpk) .tkb span{display:none}
+.tk.tdone:not(.cpk) :is(.tkb,.tkm,.tkc){opacity:.6}
+.howrow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:10px 0 0;padding:12px 16px;border-radius:16px;background:var(--card);color:var(--ink);font-weight:700;text-align:start;font-size:16px}
+.howrow span{font-weight:400;font-size:13px;color:var(--soft)}
+/* bottom sheet */
+#fxsheet{position:fixed;inset:0;z-index:60}
+#fxsheet .shbg{position:absolute;inset:0;background:rgba(5,6,18,.55);opacity:0;transition:opacity var(--d2)}
+#fxsheet .shp{position:absolute;left:0;right:0;bottom:0;max-height:88vh;display:flex;flex-direction:column;background:var(--bg);border-radius:24px 24px 0 0;border-top:2px solid var(--t1,var(--line));transform:translateY(100%);transition:transform var(--d3) var(--e-out);max-width:720px;margin:0 auto}
+#fxsheet.open .shbg{opacity:1}#fxsheet.open .shp{transform:none}
+#fxsheet .shh{display:block;width:100%;height:28px;background:none;border:0;box-shadow:none;position:relative;flex:none}
+#fxsheet .shh::before{content:"";position:absolute;left:50%;top:10px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}
+#fxsheet .shin{overflow-y:auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+#fxsheet .shlab{font:700 12px/1 "Chakra Petch",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:6px 0 8px}
+#fxsheet .shrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#fxsheet .shrow button{min-height:44px}
+#fxsheet details{margin:10px 0}
+@media (prefers-reduced-motion:reduce){#fxsheet .shp,#fxsheet .shbg{transition:none}}
+
+/* ---------- A16 choreography ---------- */
+.ring .rfg{transition:stroke-dashoffset 700ms var(--e-out)}
+.tk.tdone .tki{animation:tkpop 380ms var(--e-spring)}
+@keyframes tkpop{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:none}}
+.fxin{animation:fxin2 var(--d3) var(--e-out) both;animation-delay:calc(var(--fi,0) * 40ms)}
+@keyframes fxin2{from{opacity:0;transform:translateY(10px) scale(.985)}}
+body.insession .sky rect.on{animation:none!important}
+body.insession .startbtn{animation:none!important}
+
+/* ---------- A17 step rail ---------- */
+.path{display:flex!important;gap:10px!important;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 10px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.path::-webkit-scrollbar{display:none}
+.path button{flex:0 0 72px;min-height:56px!important;scroll-snap-align:center;position:relative;font-size:20px!important;border-radius:14px!important}
+.path button small{font-size:12px!important;font-weight:600;white-space:nowrap}
+.path button:not(:last-child)::after{content:"";position:absolute;top:50%;right:-11px;width:10px;height:2px;background:var(--line)}
+.path button.ok:not(:last-child)::after{background:var(--ok)}
+.path button.cur{background:var(--blue)!important;color:light-dark(#fff,#071022)!important;border-color:#12131f!important}
+.path button.ok::before{content:"✓";position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:var(--ok);color:#fff;font-size:10px;line-height:16px;font-weight:800}
+.path button>span .ico{width:22px;height:22px}
+
+/* ---------- A18 empty states ---------- */
+.card.empty .emp{text-align:center;padding:12px 6px}
+.card.empty .emp svg{width:96px;height:106px}
+.card.empty h3{margin:8px 0 4px}
+.card.empty .startbtn{text-decoration:none;margin-top:12px}
+.startl{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:var(--blue)}
+.clipcard .ulk{display:block;height:4px;border-radius:2px;background:var(--line);margin:6px 0 2px;overflow:hidden}
+.clipcard .ulk i{display:block;height:100%;background:var(--blue)}
+.clipcard small{font-size:12px;opacity:.85}
+html.neon .clipcard.locked{border-style:dashed}
+
+/* ---------- A20 gloss popup ---------- */
+#glpop .gw{display:block;font-size:19px;font-weight:700;margin-bottom:2px}
+#glpop .gm{display:block}
+#glpop .gd{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+/* ---------- A22 grammar chips ---------- */
+.k2{color:var(--ink);font-weight:700}.e2{color:var(--soft)}
+.hscore .tick:not(.t4) i{left:auto;right:4px;transform:none}
+.hscore .tick.t4 i{left:4px;transform:none}

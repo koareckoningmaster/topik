@@ -24,7 +24,8 @@ const FXW=Object.keys(GLX);
 const sayW=w=>{const i=FXW.indexOf(w);if(i<0||level()==='off'&&false)return;const a=A();if(!a)return;a.need('aud_fx.js').then(()=>T().play('fxw_'+i))};
 
 /* ---------- mode switch ---------- */
-function applyMode(){const paper=isPaper();H.classList.toggle('neon',theme()==='neon'&&!paper&&!td());H.classList.toggle('fxoff',paper||td());H.classList.toggle('testday',td());
+let fontsIn=false;function loadFonts(){if(fontsIn)return;fontsIn=true;['https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&text=%20%21%22%23%24%25%26%27%28%29%2A%2B%2C-./0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%C2%B7%E2%80%BA%E2%80%93%E2%80%94%E2%80%B2%E2%80%A6&display=swap','https://fonts.googleapis.com/css2?family=Do+Hyeon&text=%EA%B0%81%EA%B0%95%EA%B0%9C%EA%B2%A9%EA%B3%B5%EA%B3%BC%EA%B7%B8%EA%B8%80%EA%B8%89%EA%B8%B0%EB%82%B4%EB%85%BC%EB%8A%98%EB%8B%A4%EB%8B%AC%EB%8B%B4%EB%8C%80%EB%93%A3%EB%9E%98%EB%A3%8C%EB%A6%AC%EB%A9%98%EB%AA%85%EB%AA%A9%EB%AC%B8%EB%B0%98%EB%B0%B0%EB%B2%95%EB%B3%B4%EB%B9%88%EC%82%AC%EC%83%81%EC%83%9D%EC%84%9C%EC%84%A4%EC%86%8C%EC%88%9C%EC%8A%B5%EC%8B%9D%EC%8B%A0%EC%8B%AC%EC%93%B0%EC%96%B4%EC%97%B0%EC%97%B4%EC%98%A4%EC%99%84%EC%9A%A9%EC%9A%B0%EC%9D%91%EC%9D%B8%EC%9D%BC%EC%9D%BD%EC%A0%81%EC%A0%84%EC%A0%95%EC%A0%9C%EC%A4%91%EC%B1%84%EC%B9%98%EC%B9%B8%ED%81%90%ED%84%B0%ED%94%84%ED%95%99%ED%99%94%ED%99%A9%ED%9C%98&display=swap'].forEach(h=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.appendChild(l)})}
+function applyMode(){const paper=isPaper();if(theme()==='neon'&&!paper&&!td())loadFonts();H.classList.toggle('neon',theme()==='neon'&&!paper&&!td());H.classList.toggle('fxoff',paper||td());H.classList.toggle('testday',td());
   document.querySelectorAll('.hero .ht,.pt,.rtxt,.sec,.ht').forEach(e=>e.classList.toggle('hasko',HANGUL.test(e.textContent)))}
 
 /* ---------- V4 sounds (Web Audio, no files) ---------- */
@@ -54,26 +55,32 @@ document.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;lastIn=Dat
 const OKW=['딩동댕!','정답!','짝짝짝!','좋아요!','완벽해요!'],NOW=['앗!','아깝다!'];
 function juice(ok){if(!fxOn()||hash().startsWith('review'))return;
   const f=document.createElement('div');f.className='fxflash '+(ok?'ok':'no');document.body.appendChild(f);setTimeout(()=>f.remove(),650);
-  const w=(ok?OKW:NOW)[Math.floor(Math.random()*(ok?OKW:NOW).length)];const b=document.createElement('div');b.className='fxburst '+(ok?'':'no');b.textContent=w;document.body.appendChild(b);setTimeout(()=>b.remove(),650);
-  if(ok&&!RM()){const C=['#ff2e9a','#00e1ff','#ffe14d','#2bf28f'];for(let i=0;i<12;i++){const p=document.createElement('i');p.className='fxp';const a=Math.random()*6.28,r=40+Math.random()*50;p.style.cssText=`left:${px}px;top:${py}px;background:${C[i%4]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-20}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),600)}}}
+  const W=ok?OKW:NOW,w=W[Math.floor(Math.random()*W.length)];const b=document.createElement('div');b.className='fxbadge '+(ok?'ok':'no');
+  b.innerHTML=`<span class="bdg"><svg viewBox="0 0 24 24"><path d="${ok?'M5 12 L10 17 L19 7':'M7 7 L17 17 M17 7 L7 17'}"/></svg></span><span class="bwd">${w}</span>`;document.body.appendChild(b);setTimeout(()=>b.remove(),900);
+  if(ok&&!RM()){const r=b.querySelector('.bdg').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const C=['#00e1ff','#ffe14d'];for(let i=0;i<10;i++){const p=document.createElement('i');p.className='fxp';const a=Math.random()*6.28,rr=30+Math.random()*40;p.style.cssText=`left:${cx}px;top:${cy}px;background:${C[i%2]};--dx:${Math.cos(a)*rr}px;--dy:${Math.sin(a)*rr}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),600)}}}
 function fxBeep(ok){const n=LS.get('topikFxN',{d:null,n:0});LS.set('topikFxN',{d:day(),n:(n.d===day()?n.n:0)+1});
   if(isPaper()||td())return;whenQuiet(()=>{sfx(ok?'ok':'no');juice(ok);setTimeout(tryBreak,1200)})}
-function hookBeep(){const tk=T();if(!tk||tk._fx)return;tk.beep=fxBeep;tk._fx=1;tk._wrapped=1}
+function hookBeep(){const tk=T();if(!tk||tk._fx)return;tk.beep=fxBeep;tk.shake=()=>{};tk._fx=1;tk._wrapped=1}
 
-/* ---------- minutes heard (for the end panel) ---------- */
-let playT=null;
-function heardAdd(ms){if(ms<300||ms>600000)return;const h=LS.get('topikHeard',{d:null,s:0});LS.set('topikHeard',{d:day(),s:(h.d===day()?h.s:0)+ms/1000})}
+/* ---------- minutes heard (A9: a line counts at most 3 plays per day; the playlist's own <audio> counts too) ---------- */
+let playT=null,playOK=true;const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function heardAdd(ms){if(ms<300||ms>900000)return;const H=LS.get('topikHeardD',{}),k=day();H[k]=(H[k]||0)+ms/1000;const keep=Object.keys(H).sort((a,b)=>new Date(b)-new Date(a)).slice(0,14);const o={};keep.forEach(x=>o[x]=H[x]);LS.set('topikHeardD',o)}
+function heardDays(n){const H=LS.get('topikHeardD',{});let s=0;for(let i=0;i<n;i++){const d=new Date();d.setDate(d.getDate()-i);s+=H[dkey(d)]||0}return s/60}
+window.addEventListener('topik:play',e=>{const n=e.detail;if(!n)return;const C=LS.get('topikPlayCap',{d:null,n:{}});if(C.d!==day()){C.d=day();C.n={}}C.n[n]=(C.n[n]||0)+1;LS.set('topikPlayCap',C);playOK=C.n[n]<=3});
 function hookAudio(){const tk=T();if(!tk||!tk.au||tk.au._fx)return;const au=tk.au;au._fx=1;
   au.addEventListener('play',()=>{playT=Date.now();eqStart()});
-  const stop=()=>{if(playT){heardAdd(Date.now()-playT);playT=null}eqStop()};au.addEventListener('pause',stop);au.addEventListener('ended',stop)}
+  const stop=()=>{if(playT){if(playOK)heardAdd(Date.now()-playT);playT=null}eqStop()};au.addEventListener('pause',stop);au.addEventListener('ended',stop)}
+const extT=new WeakMap();
+document.addEventListener('play',e=>{const a=e.target;const tk=T();if(a&&a.tagName==='AUDIO'&&(!tk||a!==tk.au))extT.set(a,Date.now())},true);
+['pause','ended'].forEach(ev=>document.addEventListener(ev,e=>{const a=e.target;const t=extT.get(a);if(t){heardAdd(Date.now()-t);extT.delete(a)}},true));
 
 /* ---------- V11 equalizer + line marker ---------- */
 let lastBtn=null,eqBtn=null,eqTimer=null,whoEl=null,whoB=[];
 const isPlayBtn=b=>!!b&&(b.matches('[data-a],[data-seq],.cplay,.cslow,[data-play],.lastl')||/[▶🔊🐢]/.test(b.textContent));
 function eqStart(){clearTimeout(eqTimer);if(isPaper())return;if(lastBtn&&Date.now()-lastBtn.t<2500&&isPlayBtn(lastBtn.b)&&lastBtn.b.isConnected){if(eqBtn&&eqBtn!==lastBtn.b)eqBtn.classList.remove('eqon');eqBtn=lastBtn.b;eqBtn.classList.add('eqon')}}
-function eqStop(){clearTimeout(eqTimer);eqTimer=setTimeout(()=>{const tk=T();if(tk&&tk.au&&!tk.au.paused)return;if(eqBtn)eqBtn.classList.remove('eqon');eqBtn=null;if(whoEl)whoEl.classList.remove('whoon');whoEl=null;whoB.forEach(b=>b.classList.remove('whoon'));whoB=[]},700)}
-window.addEventListener('topik:play',e=>{if(whoEl)whoEl.classList.remove('whoon');whoEl=null;whoB.forEach(b=>b.classList.remove('whoon'));whoB=[];if(isPaper())return;const n=e.detail;if(!n)return;whoB=[...document.querySelectorAll('[data-seq]')].filter(b=>b.dataset.seq===n&&b.offsetParent);whoB.forEach(b=>b.classList.add('whoon'));
-  const btn=[...document.querySelectorAll('[data-a]')].find(b=>b.dataset.a===n&&b.offsetParent);const row=btn&&btn.closest('p,li');const who=row&&row.querySelector('.who');if(who){who.classList.add('whoon');whoEl=who}});
+function eqStop(){clearTimeout(eqTimer);eqTimer=setTimeout(()=>{const tk=T();if(tk&&tk.au&&!tk.au.paused)return;if(eqBtn)eqBtn.classList.remove('eqon');eqBtn=null;if(whoEl)whoEl.classList.remove('whoon','nowp');whoEl=null;whoB.forEach(b=>b.classList.remove('whoon'));whoB=[]},700)}
+window.addEventListener('topik:play',e=>{if(whoEl)whoEl.classList.remove('whoon','nowp');whoEl=null;whoB.forEach(b=>b.classList.remove('whoon'));whoB=[];if(isPaper())return;const n=e.detail;if(!n)return;whoB=[...document.querySelectorAll('[data-seq]')].filter(b=>b.dataset.seq===n&&b.offsetParent);whoB.forEach(b=>b.classList.add('whoon'));
+  const btn=[...document.querySelectorAll('[data-a]')].find(b=>b.dataset.a===n&&b.offsetParent);const row=btn&&btn.closest('p,li');if(row&&row.matches('.script .ln')){const d=row.closest('details');if(!d||d.open){row.classList.add('nowp');whoEl=row}}else{const who=row&&row.querySelector('.who');if(who){who.classList.add('whoon');whoEl=who}}});
 
 /* ---------- V2 boot ---------- */
 const STROKES=['M27 13 L37 15','M17 25 L47 25','M32 31 A9.5 9.5 0 1 0 32.01 31','M64 8 L64 58','M64 32 L77 32','M25 62 L25 86 L80 86'];
@@ -95,6 +102,7 @@ function mascot(st){const eyes=st==='sleep'?'<path d="M20 28 q3 2 6 0 M34 28 q3 
   ${club}<rect x="47" y="30" width="5" height="20" rx="2.5" fill="#b86b2c" stroke="#12131f" stroke-width="1.8"/><ellipse cx="49.5" cy="29" rx="6" ry="8" fill="#d98a3d" stroke="#12131f" stroke-width="2"/><circle cx="47" cy="27" r="1.2" fill="#12131f"/><circle cx="52" cy="30" r="1.2" fill="#12131f"/><circle cx="49" cy="33" r="1.2" fill="#12131f"/></g>
   ${st==='sleep'?'<text x="46" y="12" font-size="10" font-family="Jua,sans-serif" fill="#a9b0d4">z</text><text x="52" y="5" font-size="7" font-family="Jua,sans-serif" fill="#a9b0d4">z</text>':''}</svg>`}
 
+window.FXMASCOT=mascot;
 /* ---------- Today additions: mascot, log off, test-day suggestion ---------- */
 function paintHome(){const root=document.getElementById('home');if(!root||root.hidden)return;applyMode();const hero=root.querySelector('.hero');if(!hero)return;const M=window.TODAY&&window.TODAY();
   const nd=M?M.tasks.filter(t=>t.done).length:0,all=hero.classList.contains('alldone');
@@ -111,8 +119,8 @@ function countUp(el,to,suf){if(RM()){el.textContent=to+(suf||'');return}const t0
 function endPanel(S0,st){if(td())return false;glx();
   const mins=S0&&S0.t0?Math.max(1,Math.round((Date.now()-S0.t0)/60000)):null;const n=LS.get('topikFxN',{d:null,n:0}),items=n.d===day()?n.n:0;
   const L=A()?A().lisGet():{},t0=new Date();t0.setHours(0,0,0,0);const tl=Object.values(L).filter(x=>x.t>=t0.getTime()&&x.r!=null);const pct=tl.length?Math.round(tl.filter(x=>x.r===2).length/tl.length*100):null;
-  const h=LS.get('topikHeard',{d:null,s:0}),heard=h.d===day()?Math.round(h.s/60):0;
-  const stats=[[mins,'',' minutes'],[items,'','answers checked'],[pct,'%','rated 😀 most'],[heard,'','min of Korean heard'],[st.n,'','day streak 🔥']].filter(x=>x[0]!=null);
+  const heard=Math.round(heardDays(1));const pl=(n,a,b)=>n===1?a:b;
+  const stats=[[mins,'',pl(mins,'minute','minutes')],[items,'',pl(items,'answer checked','answers checked')],[pct,'%','rated 😀 most'],[heard,'',pl(heard,'minute of Korean heard','minutes of Korean heard')],[st.n,'',pl(st.n,'day streak 🔥','day streak 🔥')]].filter(x=>x[0]!=null);
   const ov=document.createElement('div');ov.className='sov fxend';
   ov.innerHTML=`<div class="scard pop"><div class="inkb"></div><div class="fxmas cheer">${mascot('cheer')}</div><p class="ttl2"><span data-w="오늘">오늘</span> <span data-w="학습">학습</span> <span data-w="완료">완료</span>!</p><p class="eng">SESSION CLEAR</p><p class="mini">Tap a word for its meaning.</p>
    <div class="stats">${stats.map((s,i)=>`<div><b data-to="${s[0]}" data-suf="${s[1]}">0${s[1]}</b><small>${s[2]}</small></div>`).join('')}</div>
@@ -130,8 +138,8 @@ function hudTick(){const S=LS.get('topikSession',null);const show=S&&S.steps&&S.
   if(!show){if(hud){hud.remove();hud=null;hudKey='';document.body.classList.remove('hudon')}return}
   if(!hud){hud=document.createElement('div');hud.className='fxhud';hud.setAttribute('role','progressbar');document.body.appendChild(hud);document.body.classList.add('hudon')}
   const M=window.TODAY&&window.TODAY();const nm=id=>{const t=M&&M.allTasks.find(x=>x.id===id);return t?t.ic+' '+t.t:''};const wr=isWriting();
-  const key=S.i+'|'+S.steps.length+'|'+wr;if(key!==hudKey){hudKey=key;hud.setAttribute('aria-label',`Step ${Math.min(S.i+1,S.steps.length)} of ${S.steps.length}`);
-    hud.innerHTML=`<div class="segs">${S.steps.map((id,k)=>`<span class="seg ${k<S.i?'done':k===S.i?'cur':''}"><i></i></span>`).join('')}</div><span class="snm">${esc(nm(S.steps[S.i]))}</span>${wr?'':'<svg viewBox="0 0 30 30"><circle class="rg" cx="15" cy="15" r="12"/><circle class="rf" cx="15" cy="15" r="12" stroke-dasharray="75.4" stroke-dashoffset="75.4"/></svg><span class="tm"></span>'}`}
+  const key=S.i+'|'+S.steps.length+'|'+wr+'|'+(M&&M.allTasks.filter(t=>t.done).length);if(key!==hudKey){hudKey=key;hud.setAttribute('aria-label',`Step ${Math.min(S.i+1,S.steps.length)} of ${S.steps.length}`);
+    const sp=id=>id==='write'?'✍️':/^cp/.test(id)?'📌':'';hud.innerHTML=`<div class="segs">${S.steps.map((id,k)=>`<span class="seg ${k<S.i?'done':k===S.i?'cur':''} ${sp(id)?'sp':''}" title="${esc(nm(id))}"><i></i>${sp(id)?`<b>${sp(id)}</b>`:''}</span>`).join('')}</div><button type="button" class="snm" title="Why this step?">${esc(nm(S.steps[S.i]))}</button>${wr?'':'<svg viewBox="0 0 30 30"><circle class="rg" cx="15" cy="15" r="12"/><circle class="rf" cx="15" cy="15" r="12" stroke-dasharray="75.4" stroke-dashoffset="75.4"/></svg><span class="tm"></span>'}<button type="button" class="hmore" aria-label="More: test words and settings">⋯</button>`;hud.querySelector('.snm').onclick=()=>window.PILLWHY&&window.PILLWHY();hud.querySelector('.hmore').onclick=()=>window.SHEET&&window.SHEET.open()}
   if(!wr&&S.t0){const m=(Date.now()-S.t0)/60000,goal=(M&&M.desk)||65;const rf=hud.querySelector('.rf'),tm=hud.querySelector('.tm');if(rf)rf.setAttribute('stroke-dashoffset',(75.4*(1-Math.min(1,m/goal))).toFixed(1));if(tm)tm.textContent=Math.floor(m)+'′'}}
 
 /* ---------- V9 focus break ---------- */
@@ -168,7 +176,9 @@ function paint(af){const host=af&&af.querySelector('#fx-set');if(!host)return;co
   host.querySelector('.fxtdt').onclick=e=>{LS.set('topikTestDay',td()?0:1);applyMode();e.currentTarget.textContent=td()?'On: tap to turn off':'Off: tap to turn on';paintHome()}}
 
 /* ---------- wiring ---------- */
-window.FX={level,sfx,endPanel,paint,applyMode,juice,tryBreak};
+function reveal(a,b){if(!a)return;const bar=document.querySelector('.spill:not([hidden])'),nav=document.querySelector('.bnav');let limit=innerHeight;if(bar)limit=Math.min(limit,bar.getBoundingClientRect().top);else if(nav&&getComputedStyle(nav).display!=='none')limit=Math.min(limit,nav.getBoundingClientRect().top);
+  const r1=a.getBoundingClientRect(),r2=(b&&!b.hidden?b:a).getBoundingClientRect(),bottom=Math.max(r1.bottom,r2.bottom)+16,topMin=60;if(bottom<=limit)return;const dy=Math.min(bottom-limit,r1.top-topMin);if(dy>0)scrollBy({top:dy,behavior:RM()?'auto':'smooth'})}
+window.FX={level,sfx,endPanel,paint,applyMode,juice,tryBreak,reveal,heardWeek:()=>heardDays(7),heardToday:()=>heardDays(1)};
 const init=()=>{glx();hookBeep();hookAudio();applyMode();paintHome();hudTick()};
 window.addEventListener('hashchange',()=>{applyMode();wipe();setTimeout(()=>{init();tryBreak()},140)});
 setInterval(hudTick,1000);
