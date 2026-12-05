@@ -35,10 +35,9 @@ function tone(f,t0,dur,type,g0,f2){const c=ac();if(!c)return;const o=c.createOsc
 function noise(t0,dur,g0,from,to){const c=ac();if(!c)return;const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='bandpass';f.Q.value=1.2;
   f.frequency.setValueAtTime(from,c.currentTime+t0);f.frequency.exponentialRampToValueAtTime(to,c.currentTime+t0+dur);g.gain.setValueAtTime(.0001,c.currentTime+t0);g.gain.exponentialRampToValueAtTime(Math.max(.0002,g0*vol()),c.currentTime+t0+dur*.4);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur);s.connect(f).connect(g).connect(c.destination);s.start(c.currentTime+t0)}
 const SFX={
-  tap:()=>{noise(0,.025,.09,3500,2500);tone(2300,0,.022,'square',.025)},
-  ok:()=>{noise(0,.04,.16,6000,3000);tone(1568,0,.09,'triangle',.12);tone(2349,0,.14,'sine',.06);tone(784,.07,.16,'triangle',.15);tone(1175,.14,.3,'triangle',.15)},
-  swish:()=>noise(0,.16,.07,900,5200),
-  no:()=>{tone(150,0,.18,'sine',.22,90);noise(0,.05,.05,400,200)},
+  tap:()=>tone(880,0,.05,'sine',.06,1320),
+  ok:()=>{tone(784,0,.16,'triangle',.16);tone(1175,.09,.3,'triangle',.16);tone(2349,.09,.2,'sine',.03)},
+  no:()=>tone(150,0,.18,'sine',.22,90),
   step:()=>noise(0,.28,.12,600,3200),
   clear:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.32,'triangle',.15)),
   spark:()=>[1568,2093,2637,3136].forEach((f,i)=>tone(f,i*.05,.14,'sine',.07)),
@@ -56,7 +55,7 @@ const OKW=['딩동댕!','정답!','짝짝짝!','좋아요!','완벽해요!'],NOW
 function juice(ok){if(!fxOn()||hash().startsWith('review'))return;
   const f=document.createElement('div');f.className='fxflash '+(ok?'ok':'no');document.body.appendChild(f);setTimeout(()=>f.remove(),650);
   const w=(ok?OKW:NOW)[Math.floor(Math.random()*(ok?OKW:NOW).length)];const b=document.createElement('div');b.className='fxburst '+(ok?'':'no');b.textContent=w;document.body.appendChild(b);setTimeout(()=>b.remove(),650);
-  if(ok&&!RM()){const g=document.createElement('i');g.className='fxglint';g.style.cssText=`left:${px}px;top:${py}px`;document.body.appendChild(g);setTimeout(()=>g.remove(),400);const C=['#ff2e9a','#00e1ff','#ffe14d','#2bf28f'];for(let i=0;i<12;i++){const p=document.createElement('i');p.className='fxp';const a=Math.random()*6.28,r=40+Math.random()*50;p.style.cssText=`left:${px}px;top:${py}px;background:${C[i%4]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-20}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),600)}}}
+  if(ok&&!RM()){const C=['#ff2e9a','#00e1ff','#ffe14d','#2bf28f'];for(let i=0;i<12;i++){const p=document.createElement('i');p.className='fxp';const a=Math.random()*6.28,r=40+Math.random()*50;p.style.cssText=`left:${px}px;top:${py}px;background:${C[i%4]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-20}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),600)}}}
 function fxBeep(ok){const n=LS.get('topikFxN',{d:null,n:0});LS.set('topikFxN',{d:day(),n:(n.d===day()?n.n:0)+1});
   if(isPaper()||td())return;whenQuiet(()=>{sfx(ok?'ok':'no');juice(ok);setTimeout(tryBreak,1200)})}
 function hookBeep(){const tk=T();if(!tk||tk._fx)return;tk.beep=fxBeep;tk._fx=1;tk._wrapped=1}
@@ -155,7 +154,7 @@ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('.
 
 /* ---------- V8 transitions ---------- */
 let lastSec=hash().split('-')[0];
-function wipe(){const sec=hash().split('-')[0];if(sec===lastSec)return;lastSec=sec;if(!fxOn()||RM()||audioBusy())return;const w=document.createElement('div');w.className='fxwipe';w.innerHTML='<i></i>';document.body.appendChild(w);setTimeout(()=>w.remove(),200);sfx('swish');setTimeout(stagger,30)}
+function wipe(){const sec=hash().split('-')[0];if(sec===lastSec)return;lastSec=sec;if(!fxOn()||RM()||audioBusy())return;const w=document.createElement('div');w.className='fxwipe';document.body.appendChild(w);setTimeout(()=>w.remove(),200);setTimeout(stagger,30)}
 function stagger(){const sec=document.querySelector('body>div:not([hidden]) main, body>div:not([hidden])>.wrap');if(!sec)return;[...sec.children].slice(0,8).forEach((c,i)=>{c.style.setProperty('--fi',i);c.classList.remove('fxin');void c.offsetWidth;c.classList.add('fxin');setTimeout(()=>c.classList.remove('fxin'),400+i*40)})}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.bnav a');if(a&&!RM()&&fxOn()){a.classList.remove('bounce');void a.offsetWidth;a.classList.add('bounce');setTimeout(()=>a.classList.remove('bounce'),400)}});
 
