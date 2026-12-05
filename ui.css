@@ -218,3 +218,99 @@ html.neon .clipcard.locked{border-style:dashed}
 .k2{color:var(--ink);font-weight:700}.e2{color:var(--soft)}
 .hscore .tick:not(.t4) i{left:auto;right:4px;transform:none}
 .hscore .tick.t4 i{left:4px;transform:none}
+
+/* round B bug fixes */
+html:not(.neon) .path button.cur,.path button.cur{color:#fff!important}
+html.neon .path button.cur{color:light-dark(#fff,#071022)!important}
+.path button.cur>span,.path button.cur small{color:inherit!important}
+a.startbtn,.card.empty .startbtn{display:flex;align-items:center;justify-content:center;min-height:52px;line-height:1.2;text-decoration:none;padding:8px 16px;box-sizing:border-box}
+#eng-goal{margin:14px 0 6px}
+#eng-goal .goalseg{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+#eng-goal .goaln{font-size:13px;color:var(--soft);margin:6px 2px 0}
+.tk.cpk .tkb span{-webkit-line-clamp:unset;display:block}
+.pc small{font-size:12px;color:var(--soft)}
+
+/* ===== round B (unanimous) + bug fixes ===== */
+/* R1: locked / wrong / disabled options keep ink text (>=7:1); state is shown by border + icon */
+.opts button:disabled,.opts button.lockd{color:var(--ink)!important;-webkit-text-fill-color:var(--ink);opacity:1!important}
+.opts button.lockd{border-style:dashed!important;box-shadow:none!important;position:relative;padding-right:34px}
+.opts button.lockd::after{content:"";position:absolute;right:12px;top:50%;width:14px;height:14px;margin-top:-7px;background:var(--soft);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5'%3E%3Cpath d='M6 11 H18 V21 H6 Z M8 11 V7 L10 4 H14 L16 7 V11'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5'%3E%3Cpath d='M6 11 H18 V21 H6 Z M8 11 V7 L10 4 H14 L16 7 V11'/%3E%3C/svg%3E") center/contain no-repeat}
+.opts button.wrong{color:var(--ink)!important;-webkit-text-fill-color:var(--ink);background:var(--coralbg)!important;border:2px solid var(--coral)!important;position:relative;padding-right:36px}
+.opts button.wrong::after{content:"×";position:absolute;right:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:var(--coral);color:#fff;font:800 14px/20px system-ui;text-align:center;-webkit-text-fill-color:#fff}
+/* B10: correct = green border + ✓ disk; text stays ink and static */
+.opts button.right{color:var(--ink)!important;-webkit-text-fill-color:var(--ink);background:var(--okbg)!important;border:2px solid var(--ok)!important;position:relative;padding-right:36px;transition:border-color 120ms}
+.opts button.right::after{content:"✓";position:absolute;right:12px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:var(--ok);color:#fff;-webkit-text-fill-color:#fff;font:800 13px/20px system-ui;text-align:center}
+html:not(.fxoff) .opts button.right::after{animation:okpop 280ms var(--e-spring)}
+@keyframes okpop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+html:not(.fxoff) .opts .oen:not([hidden]){animation:fadein 160ms both}
+html:not(.fxoff) .opts button:nth-child(2) .oen{animation-delay:40ms}html:not(.fxoff) .opts button:nth-child(3) .oen{animation-delay:80ms}html:not(.fxoff) .opts button:nth-child(4) .oen{animation-delay:120ms}
+@keyframes fadein{from{opacity:0}}
+/* R7: no stray card edge above the item when the top bar is hidden */
+html:has(body.onstep){scroll-padding-top:52px}
+/* R6: skyline caption backing */
+.skyt{background:rgba(10,12,27,.6);padding:2px 8px;border-radius:6px;right:8px;bottom:6px}
+/* B2: before a step is done: Skip + small "Finish early" */
+.spill.early .nx.fe{flex:none;background:none!important;color:var(--soft)!important;border:1.5px solid var(--line)!important;box-shadow:none!important;font-size:14px;font-weight:700;min-height:44px;padding:0 14px}
+.spill.early .spsp{flex:1}
+/* B3 */
+.lagain{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--coral)}
+/* B4: compact Resume chip, content clear of it, hidden where the page has its own way back */
+body.hasresume main{padding-bottom:72px}
+.spill.away .resume{padding:0 16px}
+body:has(#review:not([hidden]) .card.empty) .spill.away{display:none}
+/* B5 timer: plain paper */
+.cptimer{min-height:44px}
+.cptmr{position:fixed;inset:0;z-index:100;background:#fff;color:#111;display:grid;place-items:center;padding:20px;font-family:"Noto Sans KR",system-ui,sans-serif}
+.cptmr .tin{max-width:420px;width:100%;text-align:center}
+.cptmr .tpn{font-size:14px;color:#555;margin:0}
+.cptmr .tsn{font-size:18px;margin:8px 0}
+.cptmr .tclk{font:700 72px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:16px 0}
+.cptmr .tnote{font-size:13px;color:#555}
+.cptmr .tbt{display:flex;gap:10px;justify-content:center;margin:16px 0 4px}
+.cptmr button{min-height:48px;padding:0 18px;border:1.5px solid #111;border-radius:10px;background:#fff;color:#111;font-size:16px;box-shadow:none!important;transform:none!important}
+.cptmr .tnx.due{background:#111;color:#fff}
+.cptmr .tps:disabled{opacity:.4}
+.cptmr .tcx{border:0;color:#555;margin-top:8px;font-size:14px}
+body.timing .bnav,body.timing .spill,body.timing .fxhud{display:none!important}
+/* B6 official papers */
+.offl{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.offr{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;border-radius:14px;background:var(--card);color:var(--ink);text-align:start}
+.offr .ow{font:700 12px "Chakra Petch",system-ui;color:var(--soft);width:30px}.offr .on{flex:1;font-weight:700}.offr .os{font-size:13px;color:var(--soft)}
+.offr.on .os{color:var(--ok);font-weight:700}.offr.now{border-color:var(--nc,var(--blue))!important}
+/* B7: lighter hero, THIS WEEK card */
+.hero{padding-bottom:70px}
+.thisweek{margin:12px 0 14px;padding:12px 14px}
+.thisweek .tlh{margin:0 0 6px}
+.thisweek .hscore{background:none;color:var(--ink);padding:0;margin:0}
+.thisweek .hscore .hbar{background:var(--line)}
+.thisweek .hscore .hbar.dashed{background:none;border-color:var(--soft)}
+.thisweek .hscore .tick{background:var(--soft)}
+.thisweek .hscore .tick.t4{background:#d9a800}.thisweek .hscore .tick.t4 i{color:light-dark(#8a6a00,#ffe14d)}
+.thisweek .hscore .hsn{color:var(--soft)}
+.thisweek .wkstrip{margin-top:10px}
+.thisweek .wkc{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)!important;box-shadow:none!important}
+.thisweek .wkc.on{background:var(--okbg);border-color:var(--ok)!important}
+.thisweek .wkv{display:flex;align-items:center;gap:4px;font-family:"Chakra Petch",system-ui,sans-serif}
+.thisweek .wki{display:inline-flex}.thisweek .wki .ico{width:18px;height:18px;color:var(--tc)}
+/* B8 leading icons */
+.lic{display:inline-flex;vertical-align:-3px;margin-right:6px}
+.lic .ico{width:20px;height:20px}
+h1.pt>.lic{width:34px;height:34px;border-radius:10px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tc,var(--blue)) 14%,transparent);color:var(--tc,var(--blue));vertical-align:-6px}
+h1.pt>.lic .ico{width:22px;height:22px}
+.ldot{width:10px;height:10px;border-radius:50%;background:var(--dc);vertical-align:2px}
+.crow .chip .lic{margin-right:4px}.crow .chip .lic .ico{width:16px;height:16px}
+.sl li>span.icot{display:inline-flex;width:28px;height:28px;border-radius:8px;align-items:center;justify-content:center;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);vertical-align:middle}
+.sl li>span.icot .ico{width:18px;height:18px}
+/* B9 gym item rhythm */
+.game>h2.sec:first-child{font-size:26px}
+.gs>.cnt,.ihead .src{font:700 12px/1.4 "Chakra Petch",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);background:none;padding:0;border-radius:0}
+.ihead .src{display:block;margin:0 0 4px}
+.ihead .qen{margin-top:16px}
+.listen{margin-top:20px}
+.crow{margin:12px 0 4px;gap:0;flex-wrap:nowrap;overflow-x:auto;border:1.5px solid var(--t1,var(--line));border-radius:12px;scrollbar-width:none}
+.crow::-webkit-scrollbar{display:none}
+.crow .chip{flex:none;min-width:44px;border:0!important;border-right:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;min-height:44px}
+.crow .pc{padding:0 10px;flex:none}
+.peekw{display:flex;justify-content:flex-end;margin:16px 0 4px}
+.peekw .peekb{background:none!important;border:0!important;box-shadow:none!important;color:var(--blue);font-size:14px;font-weight:600;padding:4px 0}
+.opts.mq{margin-top:8px}

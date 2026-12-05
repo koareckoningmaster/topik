@@ -76,7 +76,7 @@ function startSession(){const M=window.TODAY();let S=getS();
 function intro(S,M){const ov=document.createElement('div');ov.className='sov';
   ov.innerHTML=`<div class="scard pop"><p class="hk">Today’s session</p><h2 class="ht">${S.steps.length} steps · about ${S.steps.reduce((a,id)=>a+((task(id)||{}).min||0),0)} min</h2>
   <ol class="sl">${S.steps.map(id=>{const t=task(id)||{};return `<li><span>${t.ic||'•'}</span> ${esc(t.t||id)} <small>~${t.min||0}′</small></li>`}).join('')}</ol>
-  ${S.cpNote?'<p class="mini">📌 This week’s checkpoint isn’t in today’s session. To do it today instead of the Gym + New unit, tap “Yes, today” under the list on Today first.</p>':''}<p class="mini">I’ll take you to each step. When it’s done, the bar at the bottom turns green: tap <b>Next</b>. You can pause any time and come back.</p>
+  ${S.cpNote?'<p class="mini">📌 This week’s checkpoint isn’t in today’s session. To do it today instead of the Gym + New unit, tap “📌 Do it today” on its card on Today first.</p>':''}<p class="mini">I’ll take you to each step. When it’s done, the bar at the bottom turns green: tap <b>Next</b>. You can pause any time and come back.</p>
   <button type="button" class="startbtn go">▶ Go to step 1</button><button type="button" class="mini-a cancel">Not now</button></div>`;
   document.body.appendChild(ov);ov.querySelector('.go').onclick=()=>{ov.remove();goStep(S)};ov.querySelector('.cancel').onclick=()=>{ov.remove();LS.set(SK,null);window.dispatchEvent(new HashChangeEvent('hashchange'))}}
 function goStep(S){const id=S.steps[S.i];if(id==null){finish();return}const t=task(id);if(!t){S.i++;LS.set(SK,S);goStep(S);return}
@@ -88,15 +88,16 @@ function finish(){const S0=getS();LS.set(SK,null);if(window.ENGAGE){window.ENGAG
   document.body.appendChild(ov);ov.querySelector('.ok').onclick=()=>{ov.remove();location.hash='#home';window.dispatchEvent(new HashChangeEvent('hashchange'))};ov.querySelector('.pl').onclick=()=>{ov.remove();location.hash='#gym-play'}}
 window.SESSION={start:startSession,next,finish};
 let lastDone=null,lastKey='',showWhy=false;
-function paintPill(){const S=getS();if(!S){pill.hidden=true;document.body.classList.remove('insession','onstep');lastKey='';return}
+function paintPill(){const S=getS();if(!S){pill.hidden=true;document.body.classList.remove('insession','onstep','hasresume');lastKey='';return}
   const id=S.steps[S.i];const t=task(id);if(!t){pill.hidden=true;return}
   const dn=!!t.done,away=location.hash!==t.href&&t.href!=='#home'&&!(t.id==='gym'&&location.hash.startsWith('#gym')),key=[S.i,dn,away,showWhy,t.sub,location.hash].join('|');
-  document.body.classList.add('insession');document.body.classList.toggle('onstep',!away);pill.hidden=false;if(key===lastKey)return;lastKey=key;
+  document.body.classList.add('insession');document.body.classList.toggle('onstep',!away);document.body.classList.toggle('hasresume',away);pill.hidden=false;if(key===lastKey)return;lastKey=key;
   if(dn&&lastDone===false&&!RM){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump');if(navigator.vibrate&&(!window.FX||window.FX.level()!=='off'))try{navigator.vibrate(30)}catch(e){}}
   lastDone=dn;pill.classList.toggle('ok',dn);pill.classList.toggle('away',away);pill.classList.toggle('two',!away&&showWhy&&!dn);
   const nt=task(S.steps[S.i+1]);const ko=x=>{const m=x&&x.sub&&x.sub.match(/[-(가-힣][^·,|]*[가-힣][^·,|]*/);return m?' · '+esc(m[0].trim().slice(0,16)):''};
-  if(away){pill.innerHTML=`<a class="resume" href="${t.href}">↩ Resume · ${esc(t.t)}</a>`;return}
-  pill.innerHTML=`<div class="sp1">${dn?'':'<button type="button" class="mini-a skip">Skip</button>'}<button type="button" class="nx">${dn?(nt?`Next: ${nt.ic} ${esc(nt.t)}${ko(nt)} ›`:'Finish 🎉'):'I’m done ›'}</button></div>
+  if(away){pill.innerHTML=`<a class="resume" href="${t.href}" aria-label="Resume the session: ${esc(t.t)}">↩ Resume</a>`;return}
+  const manual=/^cp/.test(id)||id==='write';pill.classList.toggle('early',!dn&&!manual);
+  pill.innerHTML=`<div class="sp1">${dn?'':'<button type="button" class="mini-a skip">Skip</button>'}${!dn&&!manual?'<span class="spsp"></span>':''}<button type="button" class="nx${!dn&&!manual?' fe':''}">${dn?(nt?`Next: ${nt.ic} ${esc(nt.t)}${ko(nt)} ›`:'Finish 🎉'):manual?'I’m done ›':'Finish early'}</button></div>
   ${showWhy&&!dn?`<div class="sp2"><span class="sph">${esc(t.why||'')}</span></div>`:''}`;
   pill.querySelector('.nx').onclick=next;const sk=pill.querySelector('.skip');if(sk)sk.onclick=next}
 window.PILLWHY=()=>{showWhy=!showWhy;lastKey='';paintPill()};

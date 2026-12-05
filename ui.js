@@ -40,19 +40,40 @@ function today(){const root=$('home');if(!root||root.hidden)return;const main=ro
   main.querySelectorAll('.tklist .tk').forEach(li=>{const a=li.querySelector('[data-task]');const isCp=(a&&/^cp/.test(a.dataset.task))||li.querySelector('.cpin,.cpdone');if(!isCp)return;li.classList.add('cpk');
     if(!li.querySelector('.cptag'))li.insertAdjacentHTML('afterbegin',`<span class="cptag">WEEK ${M.wk} CHECKPOINT</span>`);
     if(cpq&&!li.classList.contains('tdone')){li.appendChild(cpq);cpq.classList.add('incard');const b=cpq.querySelector('.cptoday');if(b)b.textContent='📌 Do it today'}});
-  // A9: this-week strip in the hero
-  const hero=root.querySelector('.hero');if(hero&&!hero.querySelector('.wkstrip')){const cells=weekCells(M);if(cells.length){const at=hero.querySelector('.hscore')||hero.querySelector('.startbtn,.hs2');
-    const html=`<div class="wkstrip" role="list" aria-label="This week">${cells.map(c=>`<a role="listitem" class="wkc ${c.done?'on':''}" href="${c.href}" ${c.jump?'data-jump="1"':''}><span class="wkv">${c.v}</span><span class="wkl">${c.l}</span></a>`).join('')}</div>`;
-    if(at)at.insertAdjacentHTML('afterend',html);hero.querySelectorAll('.wkc[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const c=main.querySelector('.tk.cpk');c&&c.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})})}}}
+  // A9 + B7: "THIS WEEK" card directly under the hero: score bar to 150, then the week cells
+  const hero=root.querySelector('.hero');if(hero){let tw=root.querySelector('.thisweek');if(!tw){tw=document.createElement('section');tw.className='card thisweek';tw.innerHTML='<h3 class="tlh">This week</h3>';hero.after(tw)}
+    const hs=hero.querySelector('.hscore');if(hs){const old=tw.querySelector('.hscore');old&&old.remove();tw.appendChild(hs)}
+    if(!tw.querySelector('.wkstrip')){const cells=weekCells(M);if(cells.length){tw.insertAdjacentHTML('beforeend',`<div class="wkstrip" role="list" aria-label="This week">${cells.map(c=>`<a role="listitem" class="wkc ${c.done?'on':''}" href="${c.href}" ${c.jump?'data-jump="1"':''}><span class="wkv">${c.ic&&window.ICON?`<span class="wki icot t-${c.t}">${window.ICON(c.ic)}</span>`:''}${c.v}</span><span class="wkl">${c.l}</span></a>`).join('')}</div>`);
+      tw.querySelectorAll('.wkc[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const c=main.querySelector('.tk.cpk');c&&c.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})})}}}
+  // B5: timer button on official-paper checkpoint cards
+  main.querySelectorAll('.tk.cpk').forEach(li=>{const k=(li.querySelector('[data-k]')||{}).dataset;const key=k&&k.k;if(!key||!TIMERS[key]||li.querySelector('.cptimer')||li.classList.contains('tdone'))return;
+    const b=document.createElement('button');b.type='button';b.className='cptimer';b.textContent='⏱ Start timer';const row=li.querySelector('.btns');(row||li).insertAdjacentElement(row?'afterbegin':'beforeend',b);b.onclick=()=>timer(key,li)})}
 function weekLogs(M,k){const L=LS.get('topikLog',{}),dow=M.day%7;let n=0;for(let i=0;i<=dow;i++){const d=new Date();d.setDate(d.getDate()-i);const key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();n+=(L[key]||{})[k]||0}return n}
-function weekCells(M){const c=[];const heard=window.FX&&window.FX.heardWeek?Math.round(window.FX.heardWeek()):0;
-  c.push({v:`👂 ${heard}`,l:'/ 210 min',done:heard>=210,href:'#gym-play'});
+function weekCells(M){const c=[];const neon=document.documentElement.classList.contains('neon');const heard=window.FX&&window.FX.heardWeek?Math.round(window.FX.heardWeek()):0;
+  c.push({v:(neon?'':'👂 ')+heard,ic:neon&&'ear',t:'c',l:'/ 210 min',done:heard>=210,href:'#gym-play'});
   const WW=LS.get('topikWW',{});
-  if(M.wk>=4)c.push({v:'53',l:WW.w53===M.wk?'✓ done':'essay',done:WW.w53===M.wk,href:'#l3-w53'});
-  if(M.wk>=7)c.push({v:'54',l:WW.w54===M.wk?'✓ done':'essay',done:WW.w54===M.wk,href:'#l6-e54'});
-  if(M.wk<4){const n=weekLogs(M,'w');c.push({v:'✍️',l:n?'✓ writing':'writing',done:n>0,href:'#l3-w51'})}
-  if(M.cps&&M.cps.length){const open=M.cpOpen.length;c.push({v:'📌',l:open?'checkpoint':'✓ checkpoint',done:!open,href:'#home',jump:1})}
+  if(M.wk>=4)c.push({v:'53',ic:neon&&'write',t:'m',l:WW.w53===M.wk?'✓ done':'essay',done:WW.w53===M.wk,href:'#l3-w53'});
+  if(M.wk>=7)c.push({v:'54',ic:neon&&'write',t:'m',l:WW.w54===M.wk?'✓ done':'essay',done:WW.w54===M.wk,href:'#l6-e54'});
+  if(M.wk<4){const n=weekLogs(M,'w');c.push({v:neon?'':'✍️',ic:neon&&'write',t:'m',l:n?'✓ writing':'writing',done:n>0,href:'#l3-w51'})}
+  if(M.cps&&M.cps.length){const open=M.cpOpen.length;c.push({v:neon?'':'📌',ic:neon&&'checkpoint',t:'y',l:open?'checkpoint':'✓ checkpoint',done:!open,href:'#home',jump:1})}
   return c}
+
+/* ---------- B5 checkpoint timer: plain paper, no effects, one soft end tone ---------- */
+const FULL=[['1교시 · 듣기 (listening)',60],['1교시 · 쓰기 (writing)',50],['2교시 · 읽기 (reading)',70]];
+const TIMERS={'1_0':{n:'Official 64회 · baseline',s:[['듣기 1–20',24],['읽기 1–20',22,'22 min = target pace · the real test’s pace is 28']]},
+ '2_0':{n:'Official 35회',s:[['듣기 1–20',24]]},'3_0':{n:'Official 36회',s:[['듣기 1–20',24]]},'4_0':{n:'Official 37회',s:[['듣기 1–20',24]]},'5_0':{n:'Official 41회',s:[['듣기 1–20',24]]},
+ '6_0':{n:'Official 83회 · full paper',s:FULL},'7_0':{n:'Official 47회',s:[['듣기 1–30',36]]},'8_0':{n:'Official 102회',s:[['듣기 1–30',36]]},
+ '9_0':{n:'Official 35회',s:[['듣기 21–30',12]]},'10_0':{n:'Official 36회',s:[['듣기 21–30',12]]},'11_0':{n:'Official 91회 · full paper',s:FULL},'12_1':{n:'Official 96회 · full paper',s:FULL}};
+function timer(key,li){const T0=TIMERS[key];let k=0,left=T0.s[0][1]*60,iv=null;document.body.classList.add('timing');
+  const ov=document.createElement('div');ov.className='cptmr';ov.setAttribute('role','dialog');document.body.appendChild(ov);
+  const fmt=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+  const close=()=>{clearInterval(iv);ov.remove();document.body.classList.remove('timing');const inp=li&&li.querySelector('.cpin');if(inp){inp.scrollIntoView({block:'center'});setTimeout(()=>inp.focus(),300)}else{const d=li&&li.querySelector('.cpdone');d&&d.scrollIntoView({block:'center'})}};
+  const tone=()=>{try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=660;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.12,c.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+1.2);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+1.3)}catch(e){}};
+  const draw=()=>{const sec=T0.s[k];ov.innerHTML=`<div class="tin"><p class="tpn">${esc(T0.n)}</p><p class="tsn">Section ${k+1} of ${T0.s.length}: <b>${esc(sec[0])}</b></p><p class="tclk" aria-live="off">${fmt(left)}</p>${sec[2]?`<p class="tnote">${esc(sec[2])}</p>`:''}
+    <div class="tbt">${k+1<T0.s.length?'<button type="button" class="tnx">Next section ›</button>':'<button type="button" class="tnx">Finish → enter score</button>'}<button type="button" class="tps" disabled>Pause</button></div><p class="tnote">The real test has no pause. Mark answers as you go.</p><button type="button" class="tcx">Cancel</button></div>`;
+    ov.querySelector('.tnx').onclick=()=>{if(k+1<T0.s.length){k++;left=T0.s[k][1]*60;draw()}else close()};ov.querySelector('.tcx').onclick=()=>{clearInterval(iv);ov.remove();document.body.classList.remove('timing')}};
+  draw();iv=setInterval(()=>{left--;const c=ov.querySelector('.tclk');if(c)c.textContent=fmt(Math.max(0,left));if(left===0){tone();const b=ov.querySelector('.tnx');if(b)b.classList.add('due')}if(left<-3600)clearInterval(iv)},1000)}
+window.CPTIMER=timer;
 
 /* ---------- A18 empty states, A19 tests hub, A22 grammar chips, A17 rail ---------- */
 function route(){const h=hash(),sec=h.split('-')[0];const root=$(sec);if(!root||root.hidden)return;
@@ -63,9 +84,11 @@ function route(){const h=hash(),sec=h.split('-')[0];const root=$(sec);if(!root||
     root.querySelectorAll('.hub').forEach(hb=>{const m=(hb.getAttribute('href')||'').match(/#mock(\w+)/);if(!m)return;const k=m[1],w=due[k];const tag=hb.querySelector('.htag');
       if(tk.includes(k)){const sc=MK[k];if(tag)tag.textContent=sc&&sc.lr!=null?`✓ ${sc.lr} pts`:sc&&sc.total!=null?`✓ ${sc.total}/300`:'✓ taken'}
       else if(w&&M.wk>=w){hb.classList.add('due');if(tag){tag.textContent=M.wk===w?'THIS WEEK':'OVERDUE';tag.classList.add('now')}}});
+    if(!root.querySelector('.offl')){const MS=LS.get('topikMS',{});const rows=Object.keys(TIMERS).map(k=>{const w=+k.split('_')[0],v=MS[k]||{};const done=v.score!=null||v.done;return `<li><button type="button" class="offr ${done?'on':''} ${w===M.wk?'now':''}" data-w="${w}"><span class="ow">W${w}</span><span class="on">${esc(TIMERS[k].n.replace(/^Official /,''))}</span><span class="os">${v.score!=null?'✓ '+v.score:v.done?'✓ done':w===M.wk?'this week':'week '+w}</span></button></li>`}).join('');
+      const m=root.querySelector('main');m&&m.insertAdjacentHTML('beforeend',`<h3 class="tlh">📌 Official papers</h3><ul class="offl">${rows}</ul>`);root.querySelectorAll('.offr').forEach(b=>b.onclick=()=>{const w=+b.dataset.w;if(w===M.wk){location.hash='#home';setTimeout(()=>{const c=document.querySelector('#home .tk.cpk');c&&c.scrollIntoView({block:'center'})},500)}else if(window.ENGAGE)window.ENGAGE.toast(w<M.wk?`Week ${w}’s checkpoint: ${b.classList.contains('on')?'done ✓':'no score recorded'}.`:`This paper is your week-${w} checkpoint. It shows up on Today that week.`)})}
     if(!root.querySelector('.guiderow')){const m=root.querySelector('main');m&&m.insertAdjacentHTML('beforeend',`<button type="button" class="howrow guiderow">📖 Guide <span>test-day playbook · 12-week plan · which question is which</span></button>`);const b=root.querySelector('.guiderow');if(b)b.onclick=()=>open('guide')}}
   // A22: grammar chips "행동 전환: 의지 · 의외 — switching"
-  root.querySelectorAll('.chips span,.tags span,.gtag,.kw').forEach(c=>{if(c.dataset.k2||!/—/.test(c.textContent))return;const [ko,en]=c.innerHTML.split('—');if(/[가-힣]/.test(ko)){c.innerHTML=`<b class="k2">${ko.trim()}</b> <span class="e2">— ${en.trim()}</span>`;c.dataset.k2=1}});
+  root.querySelectorAll('.chips span,.tags span,.gtag,.kw,.top>.tag,span.tag').forEach(c=>{if(c.dataset.k2||!/—/.test(c.textContent))return;const [ko,en]=c.innerHTML.split('—');if(/[가-힣]/.test(ko)){c.innerHTML=`<b class="k2">${ko.trim()}</b> <span class="e2">— ${en.trim()}</span>`;c.dataset.k2=1}});
   const cur=root.querySelector('.path .cur');if(cur)cur.scrollIntoView({inline:'center',block:'nearest'})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.path button');if(b)setTimeout(()=>{const c=b.closest('.path').querySelector('.cur')||b;c.scrollIntoView({inline:'center',block:'nearest',behavior:RM()?'auto':'smooth'})},60)});
 
@@ -76,6 +99,8 @@ new MutationObserver(()=>glfix()).observe(document.body,{childList:true,subtree:
 document.addEventListener('click',()=>setTimeout(glfix,0),true);
 
 window.UI={today,route,open};
+/* overlays never outlive the screen they belong to, and never sit over timed paper */
+window.addEventListener('hashchange',()=>{document.querySelectorAll('.sov:not(.ob),.fxcrt').forEach(o=>o.remove());const g=document.getElementById('glpop');if(g)g.hidden=true;if(window.SHEET)window.SHEET.close()});
 window.addEventListener('hashchange',()=>setTimeout(()=>{hookGear();route()},260));
 setTimeout(()=>{hookGear();route()},400);
 })();

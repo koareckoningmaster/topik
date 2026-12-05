@@ -42,7 +42,7 @@ html.neon :where(.ko,.cline,.cscr,.opt,.o,.lk){text-shadow:none;filter:none}
 .fxflash.ok{box-shadow:inset 0 0 0 4px #2bf28f,inset 0 0 40px rgba(43,242,143,.45)}
 .fxflash.no{box-shadow:inset 0 0 0 3px #ff4d6d,inset 0 0 30px rgba(255,77,109,.3)}
 @keyframes fxf{to{opacity:0}}
-.fxburst{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);z-index:9991;pointer-events:none;transform:translateX(-50%);font:400 26px/1 Jua,'Noto Sans KR',sans-serif;padding:8px 16px;border:2.5px solid #12131f;border-radius:14px;background:#ffe14d;color:#12131f;box-shadow:0 4px 0 #12131f;animation:fxb .6s cubic-bezier(.2,1.6,.4,1) forwards;white-space:nowrap}
+.fxburst{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);z-index:9991;pointer-events:none;transform:translateX(-50%);font:400 26px/1 var(--fd,'Noto Sans KR',sans-serif);padding:8px 16px;border:2.5px solid #12131f;border-radius:14px;background:#ffe14d;color:#12131f;box-shadow:0 4px 0 #12131f;animation:fxb .6s cubic-bezier(.2,1.6,.4,1) forwards;white-space:nowrap}
 .fxburst.no{background:#ffd1dc}
 @keyframes fxb{0%{transform:translateX(-50%) scale(.4) rotate(-6deg);opacity:0}25%{transform:translateX(-50%) scale(1.08) rotate(2deg);opacity:1}75%{opacity:1}100%{transform:translateX(-50%) translateY(-10px) scale(1);opacity:0}}
 .fxp{position:fixed;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:9991;animation:fxp .55s ease-out forwards}
@@ -56,20 +56,20 @@ html.neon :where(.ko,.cline,.cscr,.opt,.o,.lk){text-shadow:none;filter:none}
 .fxboot{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#0a0c1b;animation:fxbo .15s ease-in .85s forwards;cursor:pointer}
 .fxboot svg{width:120px;height:120px;overflow:visible}
 .fxboot path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:fxdr .13s linear forwards;filter:drop-shadow(0 0 6px #00e1ff)}
-.fxboot .bt{position:absolute;bottom:22%;color:#a9b0d4;font:400 15px Jua,sans-serif;letter-spacing:2px;opacity:0;animation:fxfi .2s .55s forwards}
+.fxboot .bt{position:absolute;bottom:22%;color:#a9b0d4;font:400 15px var(--fd,'Noto Sans KR',sans-serif);letter-spacing:2px;opacity:0;animation:fxfi .2s .55s forwards}
 @keyframes fxdr{to{stroke-dashoffset:0}}
 @keyframes fxbo{to{opacity:0;transform:scale(1.04)}}
 @keyframes fxfi{to{opacity:1}}
 /* V3 end panel */
 .fxend .scard{position:relative;overflow:hidden}
-.fxend .ttl2{font:400 34px/1.15 Jua,'Noto Sans KR',sans-serif;margin:.2em 0 0}
+.fxend .ttl2{font:400 34px/1.15 var(--fd,'Noto Sans KR',sans-serif);margin:.2em 0 0}
 .fxend .ttl2 span{cursor:pointer;border-bottom:2px dotted currentColor}
 .fxend .eng{font:800 13px/1 system-ui,sans-serif;letter-spacing:4px;color:var(--nm,#ff2e9a);margin:.5em 0 1em}
 .fxend .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
 .fxend .stats div{border:2px solid var(--inkline,var(--line));border-radius:14px;padding:8px 6px;background:var(--panel)}
-.fxend .stats b{display:block;font:400 26px Jua,sans-serif}
+.fxend .stats b{display:block;font:400 26px var(--fd,'Noto Sans KR',sans-serif)}
 .fxend .stats small{opacity:.8}
-.fxend .inkb{position:absolute;inset:-40%;background:radial-gradient(circle,color-mix(in srgb,var(--nm,#ff2e9a) 22%,transparent) 0 20%,transparent 21%),radial-gradient(circle at 70% 30%,color-mix(in srgb,var(--nc,#00e1ff) 20%,transparent) 0 12%,transparent 13%);animation:fxink .7s ease-out forwards;pointer-events:none;z-index:0}
+.fxend .inkb{position:absolute;inset:0 0 auto 0;height:96px;clip-path:inset(0);background:radial-gradient(circle,color-mix(in srgb,var(--nm,#ff2e9a) 22%,transparent) 0 20%,transparent 21%),radial-gradient(circle at 70% 30%,color-mix(in srgb,var(--nc,#00e1ff) 20%,transparent) 0 12%,transparent 13%);animation:fxink .7s ease-out forwards;pointer-events:none;z-index:0}
 .fxend .scard>*:not(.inkb){position:relative;z-index:1}
 @keyframes fxink{from{transform:scale(.2);opacity:1}to{transform:scale(1);opacity:.55}}
 /* log off CRT */
@@ -92,7 +92,7 @@ html.neon .fxhud .seg.cur i{background:linear-gradient(90deg,var(--nm),var(--nc)
 body.hudon .topbar{top:40px}
 body.hudon{padding-top:40px}
 /* V9 break */
-.fxbrk .big2{font:400 48px Jua,sans-serif;font-variant-numeric:tabular-nums;margin:.2em 0}
+.fxbrk .big2{font:400 48px var(--fd,'Noto Sans KR',sans-serif);font-variant-numeric:tabular-nums;margin:.2em 0}
 /* V10 mascot */
 .fxmas,.hero>.fxmas{position:absolute;top:10px;right:10px;width:54px;height:60px;z-index:2;pointer-events:none}
 .fxmas svg{width:100%;height:100%;overflow:visible}

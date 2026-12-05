@@ -8,7 +8,7 @@ const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-
 const RM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hash=()=>decodeURIComponent(location.hash.slice(1))||'home';
-const isPaper=()=>/^(mock|l\d-w5|l\d-e5)/.test(hash());
+const isPaper=()=>/^(mock|l\d-w5|l\d-e5)/.test(hash())||document.body.classList.contains('timing');
 const isWriting=()=>/^l\d-(w5|e5)/.test(hash());
 const td=()=>LS.get('topikTestDay',0)===1;
 const level=()=>td()?'off':LS.get('topikVol',LS.get('topikSound',1)===0?'off':'soft');
@@ -58,7 +58,7 @@ function juice(ok){if(!fxOn()||hash().startsWith('review'))return;
   const W=ok?OKW:NOW,w=W[Math.floor(Math.random()*W.length)];const b=document.createElement('div');b.className='fxbadge '+(ok?'ok':'no');
   b.innerHTML=`<span class="bdg"><svg viewBox="0 0 24 24"><path d="${ok?'M5 12 L10 17 L19 7':'M7 7 L17 17 M17 7 L7 17'}"/></svg></span><span class="bwd">${w}</span>`;document.body.appendChild(b);setTimeout(()=>b.remove(),900);
   if(ok&&!RM()){const r=b.querySelector('.bdg').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const C=['#00e1ff','#ffe14d'];for(let i=0;i<10;i++){const p=document.createElement('i');p.className='fxp';const a=Math.random()*6.28,rr=30+Math.random()*40;p.style.cssText=`left:${cx}px;top:${cy}px;background:${C[i%2]};--dx:${Math.cos(a)*rr}px;--dy:${Math.sin(a)*rr}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),600)}}}
-function fxBeep(ok){const n=LS.get('topikFxN',{d:null,n:0});LS.set('topikFxN',{d:day(),n:(n.d===day()?n.n:0)+1});
+let missSince=false;function fxBeep(ok){const n=LS.get('topikFxN',{d:null,n:0});LS.set('topikFxN',{d:day(),n:(n.d===day()?n.n:0)+1});const F=LS.get('topikFirst',{d:null,n:0});if(ok&&!missSince)LS.set('topikFirst',{d:day(),n:(F.d===day()?F.n:0)+1});missSince=!ok;
   if(isPaper()||td())return;whenQuiet(()=>{sfx(ok?'ok':'no');juice(ok);setTimeout(tryBreak,1200)})}
 function hookBeep(){const tk=T();if(!tk||tk._fx)return;tk.beep=fxBeep;tk.shake=()=>{};tk._fx=1;tk._wrapped=1}
 
@@ -100,7 +100,7 @@ function mascot(st){const eyes=st==='sleep'?'<path d="M20 28 q3 2 6 0 M34 28 q3 
   <path d="M23 38 q7 ${st==='sleep'?3:6} 14 0" fill="none" stroke="#12131f" stroke-width="2.2" stroke-linecap="round"/><path d="M33 39.5 l1.4 3 l1.4 -3" fill="#fff" stroke="#12131f" stroke-width="1"/>
   <ellipse cx="22" cy="53" rx="5" ry="3" fill="#5ad6c8" stroke="#12131f" stroke-width="2"/><ellipse cx="38" cy="53" rx="5" ry="3" fill="#5ad6c8" stroke="#12131f" stroke-width="2"/>
   ${club}<rect x="47" y="30" width="5" height="20" rx="2.5" fill="#b86b2c" stroke="#12131f" stroke-width="1.8"/><ellipse cx="49.5" cy="29" rx="6" ry="8" fill="#d98a3d" stroke="#12131f" stroke-width="2"/><circle cx="47" cy="27" r="1.2" fill="#12131f"/><circle cx="52" cy="30" r="1.2" fill="#12131f"/><circle cx="49" cy="33" r="1.2" fill="#12131f"/></g>
-  ${st==='sleep'?'<text x="46" y="12" font-size="10" font-family="Jua,sans-serif" fill="#a9b0d4">z</text><text x="52" y="5" font-size="7" font-family="Jua,sans-serif" fill="#a9b0d4">z</text>':''}</svg>`}
+  ${st==='sleep'?'<text x="46" y="12" font-size="10" font-family="system-ui,sans-serif" fill="#a9b0d4">z</text><text x="52" y="5" font-size="7" font-family="system-ui,sans-serif" fill="#a9b0d4">z</text>':''}</svg>`}
 
 window.FXMASCOT=mascot;
 /* ---------- Today additions: mascot, log off, test-day suggestion ---------- */
@@ -116,11 +116,12 @@ function logOff(M){if(audioBusy()){window.ENGAGE&&window.ENGAGE.toast('🎒 Your
 
 /* ---------- V3 end panel ---------- */
 function countUp(el,to,suf){if(RM()){el.textContent=to+(suf||'');return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(to*k)+(suf||'');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function endPanel(S0,st){if(td())return false;glx();
+function endPanel(S0,st){if(td()||isPaper())return false;glx();
   const mins=S0&&S0.t0?Math.max(1,Math.round((Date.now()-S0.t0)/60000)):null;const n=LS.get('topikFxN',{d:null,n:0}),items=n.d===day()?n.n:0;
   const L=A()?A().lisGet():{},t0=new Date();t0.setHours(0,0,0,0);const tl=Object.values(L).filter(x=>x.t>=t0.getTime()&&x.r!=null);const pct=tl.length?Math.round(tl.filter(x=>x.r===2).length/tl.length*100):null;
   const heard=Math.round(heardDays(1));const pl=(n,a,b)=>n===1?a:b;
-  const stats=[[mins,'',pl(mins,'minute','minutes')],[items,'',pl(items,'answer checked','answers checked')],[pct,'%','rated 😀 most'],[heard,'',pl(heard,'minute of Korean heard','minutes of Korean heard')],[st.n,'',pl(st.n,'day streak 🔥','day streak 🔥')]].filter(x=>x[0]!=null);
+  const F=LS.get('topikFirst',{d:null,n:0}),first=F.d===day()?F.n:0;const stk=(()=>{const L=LS.get('topikLog',{}),d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();return (L[k]||{}).g||0})();
+  const stats=[[first,'','first-try right'],[stk,'',pl(stk,'new sticker','new stickers')],[mins,'',pl(mins,'minute','minutes')],[heard,'','min heard'],[st.n,'',pl(st.n,'day streak 🔥','day streak 🔥')]].filter(x=>x[0]!=null&&x[0]>0).slice(0,4);
   const ov=document.createElement('div');ov.className='sov fxend';
   ov.innerHTML=`<div class="scard pop"><div class="inkb"></div><div class="fxmas cheer">${mascot('cheer')}</div><p class="ttl2"><span data-w="오늘">오늘</span> <span data-w="학습">학습</span> <span data-w="완료">완료</span>!</p><p class="eng">SESSION CLEAR</p><p class="mini">Tap a word for its meaning.</p>
    <div class="stats">${stats.map((s,i)=>`<div><b data-to="${s[0]}" data-suf="${s[1]}">0${s[1]}</b><small>${s[2]}</small></div>`).join('')}</div>
@@ -134,7 +135,7 @@ function endPanel(S0,st){if(td())return false;glx();
 
 /* ---------- V6 HUD ---------- */
 let hud=null,hudKey='';
-function hudTick(){const S=LS.get('topikSession',null);const show=S&&S.steps&&S.steps.length&&S.date===day()&&!/^mock/.test(hash());
+function hudTick(){const S=LS.get('topikSession',null);const show=S&&S.steps&&S.steps.length&&S.date===day()&&!/^mock/.test(hash())&&document.body.classList.contains('onstep')&&!document.body.classList.contains('timing');
   if(!show){if(hud){hud.remove();hud=null;hudKey='';document.body.classList.remove('hudon')}return}
   if(!hud){hud=document.createElement('div');hud.className='fxhud';hud.setAttribute('role','progressbar');document.body.appendChild(hud);document.body.classList.add('hudon')}
   const M=window.TODAY&&window.TODAY();const nm=id=>{const t=M&&M.allTasks.find(x=>x.id===id);return t?t.ic+' '+t.t:''};const wr=isWriting();
