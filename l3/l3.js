@@ -123,7 +123,7 @@ async function shadow(box,it,btn){const tip=box.querySelector('.shtip');if(btn.d
 /* line dictation */
 const LCS=(a,b)=>{const m=a.length,n=b.length,D=Array.from({length:m+1},()=>new Int16Array(n+1));for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)D[i][j]=a[i-1]===b[j-1]?D[i-1][j-1]+1:Math.max(D[i-1][j],D[i][j-1]);const hit=new Array(m).fill(false);let i=m,j=n;while(i&&j){if(a[i-1]===b[j-1]){hit[i-1]=true;i--;j--}else if(D[i-1][j]>=D[i][j-1])i--;else j--}return hit};
 const DK='topikDict',dGet=()=>{try{return JSON.parse(localStorage.getItem(DK)||'{}')}catch(e){return{}}};
-function dictBox(box,it){const k=(it.sig&&it.sig.length?it.sig[0]:it.catch&&it.catch.k!=null?it.catch.k:0);const L=it.lines[k];if(!L)return '';const nm=lineName(it.id,k),best=dGet()[it.id];
+function dictBox(box,it){const k=it._hard!=null?it._hard:(it.sig&&it.sig.length?it.sig[0]:it.catch&&it.catch.k!=null?it.catch.k:0);const L=it.lines[k];if(!L)return '';const nm=lineName(it.id,k),best=dGet()[it.id];
   return `<details class="dict card"><summary>✍️ Write the whole line (one a day is enough)${best!=null?` · best ${best}%`:''}</summary><p class="mini">Listen to ONE line and type every syllable you hear. Spaces and punctuation don’t matter.</p><div class="btns"><button type="button" data-seq="${nm}">▶ Play the line</button><button type="button" data-seq="${nm}" data-slow="1">🐢 Slow</button></div><input class="dictin" lang="ko" autocomplete="off" placeholder="한국어로 쓰세요…" style="width:100%;font-size:18px;padding:10px;border-radius:12px;border:2px solid var(--line)"><div class="btns"><button type="button" class="pri dictck">✅ Check</button></div><div class="dictout"></div></details>`}
 function dictWire(box,it){const d=box.querySelector('.dict');if(!d)return;const k=(it.sig&&it.sig.length?it.sig[0]:it.catch&&it.catch.k!=null?it.catch.k:0);const ref=it.lines[k][1];
   d.querySelector('.dictck').onclick=()=>{const strip=t=>[...t.replace(/[^가-힣0-9]/g,'')];const R=strip(ref),U=strip(d.querySelector('.dictin').value);if(!U.length)return;const hit=LCS(R,U),got=hit.filter(Boolean).length,pc=Math.round(got/R.length*100);
@@ -167,7 +167,7 @@ const reg=()=>{if(REG)return REG;REG={};
 const permute=it=>{if(it.ans||it.model||!it.o||Array.isArray(it.o[0])||it.o.every(x=>typeof x==='string'&&x.length<=1)||/[①②③④]/.test(JSON.stringify([it.why,it.trap,it.blank&&it.blank.why])))return it;
   const P=shuf([0,1,2,3]);const x={...it,o:P.map(i=>it.o[i]),a:P.indexOf(it.a)};if(it.trap)x.trap=P.map(i=>it.trap[i]);
   if(it.blank){const Q=shuf([0,1,2,3]);x.blank={...it.blank,o:Q.map(i=>it.blank.o[i]),a:Q.indexOf(it.blank.a)}}return x};
-function mcItem(box,it,mode,cb){
+function mcItem(box,it,mode,cb){box._it=it;
   const walk=mode==='walk';
   const head=`<div class="ihead"><span class="src ${it.src?'old':'new'}">${it.mk?(/^🎧/.test(it.mk)?'':'📝 ')+esc(it.mk):it.src?'📕 기출 '+esc(it.src):'✨ New practice'}</span>${it.q?`<p class="iq">${esc(it.q)}</p>${qen(it.q)}`:''}</div>`;
   const cPre=walk&&it.coach?it.coach.filter(c=>!/[가-힣]/.test(c)):[],cPost=walk&&it.coach?it.coach.filter(c=>/[가-힣]/.test(c)):[];
@@ -176,7 +176,7 @@ function mcItem(box,it,mode,cb){
   const anyEn=[...(it.o||[]),...((it.blank&&it.blank.o)||[])].some(x=>KEN(x));
   box.innerHTML=head+coach+stim(it)+(it.blank?`<p class="iq">Q1. ${esc(it.blank.q||'( )에 들어갈 말')}</p>${qen(it.blank.q||'( )에 들어갈 말로 가장 알맞은 것을 고르십시오.')}${optsH(it.blank.o,'bq')}<div class="why bw" hidden></div><p class="iq">Q2. ${esc(it.q2||'내용과 같은 것')}</p>${qen(it.q2)}`:'')+(anyEn?`<div class="btns peekw"><button type="button" class="mini-a peekb">🇬🇧 Peek at the options (counts as help)</button></div>`:'')+optsH(it.o,'mq'+(it.pics?' pics':''))+`<div class="why mw" hidden></div>`;
   {const lf=box.querySelector('.listen .lfoot'),mw=box.querySelector('.mw');if(lf&&mw)mw.after(lf)}
-  const reveal=()=>{if(it.lines&&!box.querySelector('.shadowb')){const d=box.querySelector('.scr');d.open=true;d.innerHTML=`<summary>📜 Script</summary><p class="mini">Read the Korean first. Open 🇬🇧 only for lines you still can’t follow.</p>${script(it,true)}`;window.RAMP&&window.RAMP.pronLines&&window.RAMP.pronLines(d,it);const n=shGet()[it.id]||0;
+  const reveal=()=>{if(it.lines&&!box.querySelector('.shadowb')){const d=box.querySelector('.scr');d.open=true;d.innerHTML=`<summary>📜 Script</summary><p class="mini">Read the Korean first. Open 🇬🇧 only for lines you still can’t follow.</p>${script(it,true)}`;window.RAMP&&window.RAMP.pronLines&&window.RAMP.pronLines(d,it);window.LUXE&&window.LUXE.replayMap&&window.LUXE.replayMap(box,it,d);const n=shGet()[it.id]||0;
     d.insertAdjacentHTML('afterend',`<div class="btns"><button type="button" class="lastl">🔁 Last listen, script closed</button></div><details class="deep card"${n||it._deep?' open':''}><summary>🔍 Make this today’s Deep item (~10 min: shadow 5× + write one line). Do it on ONE item a day: the one you understood least.</summary><div class="btns shadowb"><button type="button" class="pri" data-shadow>${shLab(n)}</button><span class="mini shtip">${shTip(n)}</span></div>${dictBox(box,it)}</details>`);
     box.querySelector('[data-shadow]').onclick=e=>shadow(box,it,e.currentTarget);dictWire(box,it);
     box.querySelector('.lastl').onclick=()=>{d.open=false;const r=(lisGet()[it.id]||{}).r===2?1.2:1;playList(it.lines.map((l,k)=>lineName(it.id,k)),450,r)}}};
@@ -727,7 +727,7 @@ const lvRoute=lv=>({build:(r,h)=>{const u=LV[lv].units().find(x=>LV[lv].key+'-'+
 const mockRoute=lv=>({build:r=>{mocks[lv]=mock(r,lv)},rebuild:false,leave:()=>mocks[lv]&&mocks[lv].pause(),enter:()=>mocks[lv]&&mocks[lv].resume()});
 window.EXTRA={home:{build:r=>home(r),rebuild:true},review:{build:r=>review(r),rebuild:true},
   gym:{build:r=>gym(r),rebuild:true},l3:lvRoute(3),l4:lvRoute(4),l5:lvRoute(5),l6:lvRoute(6),mock3:mockRoute(3),mock4:mockRoute(4),mock5:mockRoute(5),mock6:mockRoute(6),mockF:mockRoute('F')};
-window.L3API={reg,rvDue,rvMiss,rvAns,gsDue,gsCard,itemSet,lisGet,needIt,lineName,logToday,need,today,curWeek,done,U,lvOf,esc,shuf,plMark};
+window.L3API={dictBox,dictWire,reg,rvDue,rvMiss,rvAns,gsDue,gsCard,itemSet,lisGet,needIt,lineName,logToday,need,today,curWeek,done,U,lvOf,esc,shuf,plMark};
 // keep the mock bar below the sticky top bar
 const tb=document.querySelector('.topbar');if(tb&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty('--tbh',tb.offsetHeight+'px')).observe(tb);
 })();

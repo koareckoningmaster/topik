@@ -1,8 +1,8 @@
 /* ===== UI round D (unanimous): motion + sleek theme + PC layout. Korean never moves, glows or sits on blur. ===== */
 :root{--r1:12px;--r2:16px;--r3:24px;--sh1:0 1px 2px rgba(10,12,30,.08),0 4px 14px rgba(10,12,30,.06);--sh2:0 8px 28px rgba(10,12,30,.18)}
 /* M1 press + ripple */
-html:not(.fxoff) :is(button,.startbtn,.nextcard,a.card,.hub,.tk a.tkrow,.clipcard,.wkc,.bnav a,.howrow,.offr){transition:transform 140ms var(--e-spring,cubic-bezier(.34,1.56,.64,1)),box-shadow 140ms ease,background-color 160ms ease,border-color 160ms ease}
-html:not(.fxoff) :is(button,.startbtn,.nextcard,a.card,.hub,.tk a.tkrow,.clipcard,.wkc,.howrow,.offr):not(:disabled):active{transform:translateY(2px);transition-duration:80ms}
+html:not(.fxoff) :is(button,.startbtn,.nextcard,a.card,.hub,.tk a.tkrow,.clipcard,.wkc,.bnav a,.howrow,.offr){transition:transform 140ms var(--e-spring,cubic-bezier(.34,1.56,.64,1)),translate 140ms var(--e-spring,cubic-bezier(.34,1.56,.64,1)),box-shadow 140ms ease,background-color 160ms ease,border-color 160ms ease}
+html:not(.fxoff) :is(button,.startbtn,.nextcard,a.card,.hub,.tk a.tkrow,.clipcard,.wkc,.howrow,.offr):not(:disabled):active{translate:0 2px;transition-duration:80ms}
 .mrip{position:fixed;pointer-events:none;z-index:9993;overflow:hidden}
 .mrip i{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--nc,#00e1ff) 55%,transparent) 0,transparent 70%);animation:mrip 300ms ease-out forwards}
 @keyframes mrip{to{transform:scale(28);opacity:0}}
@@ -22,14 +22,13 @@ html:not(.fxoff) .sov>.scard{animation:scin 220ms var(--e-spring,cubic-bezier(.3
 @keyframes mslr{from{opacity:.0;transform:translateX(28px)}}@keyframes msll{from{opacity:0;transform:translateX(-28px)}}@keyframes mfd{from{opacity:0}}
 /* M4 word card: Korean fixed; only the meaning panel fades + slides in */
 html:not(.fxoff) .wf .wans:not([hidden]){animation:wans 160ms var(--e-out,cubic-bezier(.2,.8,.2,1)) both}
-@keyframes wans{from{opacity:0;transform:translateY(8px)}}
+@keyframes wans{from{opacity:0}}
 html:not(.fxoff) .tk.tdone .tkrow{animation:tkcol 260ms var(--e-out,cubic-bezier(.2,.8,.2,1))}
 @keyframes tkcol{from{min-height:72px;opacity:.6}}
 .mcount{font-variant-numeric:tabular-nums}
 /* M5 idle (Today only, never in a session) */
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .fxmas.ready .eye{transform-box:fill-box;transform-origin:center;animation:blink 7s infinite}
-html.neon .hero{background-size:180% 180%!important;animation:hdrift 20s ease-in-out infinite alternate}
 @keyframes hdrift{from{background-position:0% 40%}to{background-position:100% 60%}}
 body.insession .hero,body.insession .fxmas .eye{animation:none!important}
 /* M6 sleek: glass only on chrome bars (no Korean study text sits on them); gradient border on the hero; focus ring */
@@ -41,7 +40,7 @@ html.neon .hero::after{content:"";position:absolute;inset:0;border-radius:inheri
 html.neon :is(.card,.tk,.hub,.thisweek){border-radius:var(--r2)}
 html.neon .scard{border-radius:var(--r3)}
 @media (hover:hover) and (pointer:fine){
-  html:not(.fxoff) :is(.tk,.hub,.clipcard,a.card,.nextcard,.howrow,.offr,.wkc):hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--t1,var(--line)),var(--sh1)}
+  html:not(.fxoff) :is(.tk,.hub,.clipcard,a.card,.nextcard,.howrow,.offr,.wkc):hover{translate:0 -2px;box-shadow:0 5px 0 var(--t1,var(--line)),var(--sh1)}
   html:not(.fxoff) :is(button,.startbtn):not(:disabled):hover{filter:brightness(1.06)}
   .bnav a:hover{color:var(--blue)}}
 /* M7 PC layout */

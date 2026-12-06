@@ -22,7 +22,7 @@ document.addEventListener('pointerdown',e=>{if(off()||H.classList.contains('mlow
 /* ---------- M3 direction-aware page motion ---------- */
 const NAV=['home','review','gym','learn','tests'];let prev=(location.hash.slice(1)||'home');
 const depth=h=>h==='home'?0:h.split('-').length;
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'home';const a=prev.split('-')[0],b=h.split('-')[0];const p0=prev;prev=h;if(off())return;
+window.addEventListener('hashchange',()=>{try{studyFlag()}catch(e){}const h=location.hash.slice(1)||'home';const a=prev.split('-')[0],b=h.split('-')[0];const p0=prev;prev=h;if(off())return;
   setTimeout(()=>{const sec=document.getElementById(b);if(!sec||sec.hidden)return;const m=sec.querySelector(':scope>main,:scope>.wrap,:scope>header')||sec.firstElementChild;if(!m)return;let cls;
     const study=!!sec.querySelector('.iset,.opts,.passage,.script,.unit,.game,.wf,.jbody');
     if((a!==b&&NAV.includes(a)&&NAV.includes(b))||study)cls='mfade';else cls=depth(h)>=depth(p0)?'mslide-r':'mslide-l';
