@@ -49,7 +49,7 @@ function today(){const root=$('home');if(!root||root.hidden)return;const main=ro
   // B5: timer button on official-paper checkpoint cards
   main.querySelectorAll('.tk.cpk').forEach(li=>{const k=(li.querySelector('[data-k]')||{}).dataset;const key=k&&k.k;if(!key||!TIMERS[key]||li.querySelector('.cptimer')||li.classList.contains('tdone'))return;
     const b=document.createElement('button');b.type='button';b.className='cptimer';b.textContent='⏱ Start timer';const row=li.querySelector('.btns');(row||li).insertAdjacentElement(row?'afterbegin':'beforeend',b);b.onclick=()=>timer(key,li)})}
-function weekLogs(M,k){const L=LS.get('topikLog',{}),dow=M.day%7;let n=0;for(let i=0;i<=dow;i++){const d=new Date();d.setDate(d.getDate()-i);const key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();n+=(L[key]||{})[k]||0}return n}
+function weekLogs(M,k){const L=window.logAll?window.logAll():LS.get('topikLog',{}),dow=M.day%7;let n=0;for(let i=0;i<=dow;i++){const d=new Date();d.setDate(d.getDate()-i);const key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();n+=(L[key]||{})[k]||0}return n}
 function weekCells(M){const c=[];const neon=document.documentElement.classList.contains('neon');const heard=window.FX&&window.FX.heardWeek?Math.round(window.FX.heardWeek()):0;
   c.push({v:(neon?'':'👂 ')+heard,ic:neon&&'ear',t:'c',l:'/ 210 min',done:heard>=210,href:'#gym-play'});
   const WW=LS.get('topikWW',{});

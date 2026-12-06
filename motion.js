@@ -9,7 +9,7 @@ const toast=m=>window.ENGAGE&&window.ENGAGE.toast(m);
 const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),today=()=>dk(new Date());
 
 /* ---------- key timestamps (for "newest wins" when merging) ---------- */
-(()=>{const P=Storage.prototype,set0=P.setItem;let busy=false;P.setItem=function(k,v){set0.call(this,k,v);if(busy||this!==localStorage||!String(k).startsWith('topik')||k==='topikTS')return;busy=true;try{const T=JSON.parse(localStorage.getItem('topikTS')||'{}');T[k]=Date.now();set0.call(localStorage,'topikTS',JSON.stringify(T))}catch(e){}busy=false}})();
+(()=>{const P=Storage.prototype,set0=P.setItem;let busy=false;P.setItem=function(k,v){set0.call(this,k,v);if(busy||window.__tsHold||this!==localStorage||!String(k).startsWith('topik')||k==='topikTS')return;busy=true;try{const T=JSON.parse(localStorage.getItem('topikTS')||'{}');T[k]=Date.now();set0.call(localStorage,'topikTS',JSON.stringify(T))}catch(e){}busy=false}})();
 if(!LS.get('topikDev',null))LS.set('topikDev',Math.random().toString(36).slice(2,8)+(innerWidth>=1024?'-pc':'-ph'));
 
 /* ---------- M1 ripple (never on Hangul-bearing elements or answer options) ---------- */
@@ -60,17 +60,24 @@ function mergeKey(k,mine,theirs,tsM,tsT){
   if(k==='topikStreak'){const la=a.last?new Date(a.last.replace(/-/g,'/')):0,lb=b.last?new Date(b.last.replace(/-/g,'/')):0;return J(lb>la||(+lb===+la&&(b.n||0)>(a.n||0))?b:a)}
   if(a&&b&&typeof a==='object'&&typeof b==='object'){return J((tsT||0)>(tsM||0)?{...a,...b}:{...b,...a})}
   return (tsT||0)>(tsM||0)?theirs:mine}
-const LOCAL=new Set(['topikDev','topikTS','topikMain','topikTheme','topikVol','topikSound','topikTestDay','topikBoot','topikSession','topikKbHint','topikHeardD','topikHeardX','topikMoved','topikFxAct','topikClips','topikTestNoPre','topikResetDec5','topikResetDec6','topikStepsV2','topikOnboard']);
+const LOCAL=new Set(['topikScoreShown','topikStarsSeen','topikMotion','topikTiltOn','topikMlow','topikPull','topikCPRev','topikLogX','topikPlayCap','topikSignDay','topikArrive','topikDev','topikTS','topikMain','topikTheme','topikVol','topikSound','topikTestDay','topikBoot','topikSession','topikKbHint','topikHeardD','topikHeardX','topikMoved','topikFxAct','topikClips','topikTestNoPre','topikResetDec5','topikResetDec6','topikStepsV2','topikOnboard']);
 async function pack(o){const s=JSON.stringify(o);try{if(window.CompressionStream){const cs=new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'));const buf=new Uint8Array(await new Response(cs).arrayBuffer());let bin='';buf.forEach(x=>bin+=String.fromCharCode(x));return 'Z'+btoa(bin)}}catch(e){}return 'J'+btoa(unescape(encodeURIComponent(s)))}
 async function unpack(code){code=code.trim().replace(/\s+/g,'');if(code[0]==='Z'){const bin=atob(code.slice(1)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(ds).text())}
   if(code[0]==='J')code=code.slice(1);return JSON.parse(decodeURIComponent(escape(atob(code))))}
-async function exportAll(todayOnly){const TS=LS.get('topikTS',{}),mid=new Date().setHours(0,0,0,0);const o={_dev:LS.get('topikDev',''),_main:!!LS.get('topikMain',false),_at:Date.now(),_ts:TS,_heard:LS.get('topikHeardD',{})};
+async function exportAll(todayOnly){const TS=LS.get('topikTS',{}),mid=new Date().setHours(0,0,0,0);const o={_dev:(window.CLOUD&&window.CLOUD.connected&&window.CLOUD.connected()&&window.CLOUD.id())||LS.get('topikDev',''),_main:!!LS.get('topikMain',false),_at:Date.now(),_ts:TS,_heard:LS.get('topikHeardD',{})};
   Object.keys(localStorage).filter(k=>k.startsWith('topik')&&!LOCAL.has(k)).forEach(k=>{if(!todayOnly||(TS[k]||0)>=mid)o[k]=localStorage.getItem(k)});return pack(o)}
+/* untrusted input check (manual codes and cloud files): key names, JSON shape, no markup, size */
+const KEYRE=/^topik[A-Za-z0-9_]{1,40}$/,BAD=new Set(['__proto__','constructor','prototype']);
+function okVal(k,v,cur){if(typeof v!=='string'||v.length>1500000||v.indexOf('<')>=0)return false;let x;try{x=JSON.parse(v)}catch(e){return false}
+  const deep=(o,d)=>{if(d>6)return false;if(typeof o==='string')return o.indexOf('<')<0;if(o&&typeof o==='object'){for(const kk of Object.keys(o)){if(BAD.has(kk)||kk.indexOf('<')>=0)return false;if(!deep(o[kk],d+1))return false}}return true};if(!deep(x,0))return false;
+  if(cur!=null){let c;try{c=JSON.parse(cur)}catch(e){return true}const t=z=>z===null?'null':Array.isArray(z)?'array':typeof z;if(t(c)!==t(x)&&!(t(c)==='null'||t(x)==='null'))return false}return true}
+function okKey(k){return KEYRE.test(k)&&!LOCAL.has(k)&&!BAD.has(k)}
 async function importMerge(code){let o;try{o=await unpack(code)}catch(e){return false}if(!o||typeof o!=='object')return false;const TS=LS.get('topikTS',{}),TT=o._ts||{};
-  for(const k in o){if(!k.startsWith('topik')||LOCAL.has(k))continue;const m=mergeKey(k,localStorage.getItem(k),o[k],TS[k],TT[k]);if(m!=null)localStorage.setItem(k,m)}
+  if(o._dev&&typeof o._dev==='string'&&!BAD.has(o._dev)&&o.topikLog&&okVal('topikLog',o.topikLog,null)){const X=LS.get('topikLogX',{});X[String(o._dev).slice(0,40)]=JSON.parse(o.topikLog);LS.set('topikLogX',X)}
+  for(const k in o){if(!okKey(k)||k==='topikLog')continue;if(!okVal(k,o[k],localStorage.getItem(k)))continue;const m=mergeKey(k,localStorage.getItem(k),o[k],TS[k],TT[k]);if(m!=null)localStorage.setItem(k,m)}
   if(o._dev&&o._heard){const X=LS.get('topikHeardX',{});X[o._dev]=o._heard;LS.set('topikHeardX',X)}
   LS.set('topikMoved',{d:new Date().toLocaleDateString(),dev:o._dev||'other device',dir:'in'});return true}
-window.SYNC={exportAll,importMerge,mergeKey};
+window.SYNC={exportAll,importMerge,mergeKey,pack,unpack,LOCAL,BOXMAP,okKey,okVal};
 
 /* ---------- sync UI: replaces the old copy/load buttons; main device; "send today" ---------- */
 function syncPanel(){const host=document.getElementById('fx-set');if(!host||host.querySelector('.syncp'))return;const mv=LS.get('topikMoved',null),main=LS.get('topikMain',null);

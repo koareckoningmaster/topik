@@ -10,7 +10,7 @@ const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const today=()=>dk(new Date()),daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return dk(d)};
 const DAYMS=864e5,tmrw=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()+DAYMS};
 const isPaper=()=>/^#(mock|l\d-w5|l\d-e5)/.test(location.hash)||document.body.classList.contains('timing');
-const logOn=(dkey,k)=>((LS.get('topikLog',{})[dkey]||{})[k])||0;
+const logOn=(dkey,k)=>(((window.logAll?window.logAll():LS.get('topikLog',{}))[dkey]||{})[k])||0;
 
 /* ---------- X9: dictionary form from the GL breakdown ---------- */
 const PARTICLE=new Set(['은','는','이','가','을','를','에','에서','도','하고','의','와','과','로','으로','만','까지','부터','에게','한테','께','요','랑','이랑','처럼','보다','마다','밖에','이나','나','든지','이에요','예요','입니다']);

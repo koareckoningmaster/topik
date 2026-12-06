@@ -130,7 +130,7 @@ function endPanel(S0,st){if(td()||isPaper()||document.querySelector('#fxsheet.op
   const mins=S0&&S0.t0?Math.max(1,Math.round((Date.now()-S0.t0)/60000)):null;const n=LS.get('topikFxN',{d:null,n:0}),items=n.d===day()?n.n:0;
   const L=A()?A().lisGet():{},t0=new Date();t0.setHours(0,0,0,0);const tl=Object.values(L).filter(x=>x.t>=t0.getTime()&&x.r!=null);const pct=tl.length?Math.round(tl.filter(x=>x.r===2).length/tl.length*100):null;
   const heard=Math.round(heardDays(1));const pl=(n,a,b)=>n===1?a:b;
-  const F=LS.get('topikFirst',{d:null,n:0}),first=F.d===day()?F.n:0;const stk=(()=>{const L=LS.get('topikLog',{}),d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();return (L[k]||{}).g||0})();
+  const F=LS.get('topikFirst',{d:null,n:0}),first=F.d===day()?F.n:0;const stk=(()=>{const L=window.logAll?window.logAll():LS.get('topikLog',{}),d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();return (L[k]||{}).g||0})();
   const stats=[[first,'','first-try right'],[stk,'',pl(stk,'new sticker','new stickers')],[mins,'',pl(mins,'minute','minutes')],[heard,'','min heard'],[st.n,'',pl(st.n,'day streak 🔥','day streak 🔥')]].filter(x=>x[0]!=null&&x[0]>0).slice(0,4);
   const ov=document.createElement('div');ov.className='sov fxend';
   ov.innerHTML=`<div class="scard pop"><div class="inkb"></div><div class="fxmas cheer">${mascot('cheer')}</div><p class="ttl2" title="Tap a word for its meaning"><span data-w="오늘" title="Tap for its meaning">오늘</span> <span data-w="학습" title="Tap for its meaning">학습</span> <span data-w="완료" title="Tap for its meaning">완료</span>!</p><p class="eng">SESSION CLEAR</p>${endSky(heard)}<p class="mini">Tap a word for its meaning.</p>

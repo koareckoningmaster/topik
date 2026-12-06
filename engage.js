@@ -17,6 +17,7 @@ const buzz=()=>{if(navigator.vibrate&&soundOn())try{navigator.vibrate(30)}catch(
 
 /* ---------- C6 streak + freezes ---------- */
 function streakFix(){const st=LS.get('topikStreak',{n:0,last:null,fz:0});st.fz=st.fz||0;
+  if(window.CLOUD&&window.CLOUD.hold&&window.CLOUD.hold())return st;/* wait for the first cloud pull before any gap reset / freeze use */
   if(st.last&&st.last!==today()&&st.last!==yday(1)){const cp=LS.get('topikCPday',null);
     if(st.last===yday(2)&&st.fz>0&&cp!==yday(1)){st.fz--;st.last=yday(1);st.usedFz=yday(1)}else{st.n=0}}
   LS.set('topikStreak',st);return st}
@@ -123,7 +124,7 @@ function icsFile(time){const [h,m]=(time||'19:00').split(':');const d=new Date()
 
 /* ---------- C5 install + move progress ---------- */
 function exportCode(){const o={};Object.keys(localStorage).filter(k=>k.startsWith('topik')).forEach(k=>o[k]=localStorage.getItem(k));return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
-function importCode(code){try{const o=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(typeof o!=='object')throw 0;Object.keys(localStorage).filter(k=>k.startsWith('topik')).forEach(k=>localStorage.removeItem(k));for(const k in o)if(k.startsWith('topik'))localStorage.setItem(k,o[k]);return true}catch(e){return false}}
+function importCode(code){try{const o=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(typeof o!=='object')throw 0;Object.keys(localStorage).filter(k=>k.startsWith('topik')).forEach(k=>localStorage.removeItem(k));for(const k in o)if(k.startsWith('topik'))localStorage.setItem(k,o[k]);try{localStorage.setItem('tpbsync.reid','1');localStorage.setItem('topikLogX','{}')}catch(e){}return true}catch(e){return false}}
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 /* ---------- Today additions ---------- */
@@ -151,7 +152,7 @@ function paintToday0(){const root=$('home');if(!root||root.hidden)return;const M
     AQ('.expb').onclick=async e=>{const c=exportCode();try{await navigator.clipboard.writeText(c);toast('📤 Copied! Paste it into the installed app.')}catch(x){const t=AQ('.impt');t.hidden=false;t.value=c;t.select();toast('Select all and copy the code shown.')}};
     AQ('.impb').onclick=()=>{AQ('.impt').hidden=false;AQ('.impgo').hidden=false};
     AQ('.impgo').onclick=()=>{const ok=importCode(AQ('.impt').value);if(ok){toast('📥 Progress loaded!');setTimeout(()=>location.reload(),800)}else toast('That code didn’t work. Copy it again.')}}}
-window.ENGAGE={credit,buzz,toast,paintToday};
+window.ENGAGE={credit,buzz,toast,paintToday,streakFix};
 window.addEventListener('hashchange',()=>setTimeout(()=>{wrapBeep();const h=location.hash.slice(1);document.body.classList.toggle('clipson',h==='clips');if(!h||h==='home')paintToday();credit()},70));
 setTimeout(()=>{wrapBeep();paintToday();document.body.classList.toggle('clipson',location.hash==='#clips');const tk=T();if(tk&&tk.au){tk.au.addEventListener('play',()=>document.body.classList.add('audplay'));['pause','ended'].forEach(ev=>tk.au.addEventListener(ev,()=>document.body.classList.remove('audplay')))}},200);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.clip .enl');if(t)t.classList.toggle('show')});

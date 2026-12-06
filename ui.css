@@ -342,3 +342,10 @@ h1.pt>.lic .ico{width:22px;height:22px}
 .gs.preteaching>.btns{display:none}
 .wf .wpr{font-size:15px;color:var(--soft);margin:4px 0}
 .prl{margin:-2px 0 6px 12px;color:var(--soft)}
+/* auto-sync panel + Today line */
+.cloudp{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.cloudp .csteps{padding-left:20px;margin:6px 0}.cloudp .csteps li{margin:3px 0}
+.cloudp .cin{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cloudp .ctok{flex:1;min-width:180px;min-height:44px;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.cloudp a.button{background:var(--blue);color:#fff;border:2px solid var(--inkline,var(--line));display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;text-decoration:none;font-weight:700}
+.cloudp .cdevs{padding-left:18px}.cloudp .cconf{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}
+#home .cloudl{margin:10px 0 0;color:var(--soft);font-size:12px}

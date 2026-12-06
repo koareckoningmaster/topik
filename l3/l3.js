@@ -15,8 +15,9 @@ const DONE='topikL3';
 const done=()=>T().load(DONE);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const logGet=()=>{try{return JSON.parse(localStorage.getItem('topikLog')||'{}')}catch(e){return{}}};
+window.logAll=()=>{const O=logGet();let X={};try{X=JSON.parse(localStorage.getItem('topikLogX')||'{}')}catch(e){}const R={};const add=L=>{for(const d in L){if(!L[d]||typeof L[d]!=='object')continue;R[d]=R[d]||{};for(const f in L[d]){const v=+L[d][f];if(isFinite(v))R[d][f]=(R[d][f]||0)+v}}};add(O);for(const dv in X)add(X[dv]);return R};
 window.dayLog=k=>{const O=logGet(),t=today();O[t]=O[t]||{};O[t][k]=(O[t][k]||0)+1;try{localStorage.setItem('topikLog',JSON.stringify(O))}catch(e){}};
-const logToday=k=>(logGet()[today()]||{})[k]||0;
+const logToday=k=>(window.logAll()[today()]||{})[k]||0;
 const mark=id=>{const s=done();if(!s.has(id)){s.add(id);T().store(DONE,s);window.dayLog('u');try{const u=U().find(x=>x.id===id);window.dispatchEvent(new CustomEvent('topik:udone',{detail:{id,name:u?u.q:id}}))}catch(e){}}};
 
 /* ---------- audio ---------- */
