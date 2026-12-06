@@ -114,6 +114,16 @@ function logOff(M){if(audioBusy()){window.ENGAGE&&window.ENGAGE.toast('🎒 Your
   const open=openList(M);const o=document.createElement('div');o.className='fxcrt';o.innerHTML=`<div class="scr"></div><div class="msg"><div class="big">🌙</div><h2 class="ht" style="color:#fff">Logged off</h2>${open.length?`<p>Still open this week: <b>${open.map(esc).join(', ')}</b></p>`:'<p>Nothing left open this week. 🎉</p>'}<p class="mini">Sleep helps it stick. Tomorrow starts with 🔁 Review.</p><p class="mini">Tap anywhere to come back.</p></div>`;
   if(RM()||td())o.querySelector('.scr').remove();document.body.appendChild(o);sfx('off');o.onclick=()=>o.remove()}
 
+/* ---------- G2 lights on in Seoul: one window per minute heard today (playlist included), cap 30 ---------- */
+const ESW=(()=>{const W=[];const B=[[2,18],[16,26],[30,14],[44,30],[58,20],[72,24],[86,16]];B.forEach(([x,h],bi)=>{for(let r=0;r<3;r++)for(let c=0;c<2;c++){if(W.length>=36)return;const y=40-h+4+r*6;if(y>36)continue;W.push({x:x+2+c*5,y,k:(bi*7+r*3+c*5)%36})}});return {B,W:W.slice(0,30).sort((a,b)=>a.k-b.k)}})();
+function endSky(heard){const n=Math.min(30,heard||0);return `<div class="endsky" aria-label="${heard} minutes heard today"><svg viewBox="0 0 100 40" preserveAspectRatio="xMidYMax meet">${ESW.B.map(([x,h])=>`<rect class="eb" x="${x}" y="${40-h}" width="12" height="${h}"/>`).join('')}${ESW.W.map((w,i)=>`<rect class="ew" data-i="${i}" x="${w.x}" y="${w.y}" width="3" height="3"/>`).join('')}</svg>${n?'':'<p class="mini">🎒 Your Replay playlist lights these windows too: 1 window per minute you hear.</p>'}</div>`}
+function endLights(ov,heard){const n=Math.min(30,heard||0),ws=[...ov.querySelectorAll('.endsky .ew')],eng=ov.querySelector('.eng'),ko=ov.querySelector('.ttl2');const H0=document.documentElement;
+  const full=!RM()&&!H0.classList.contains('moff')&&!H0.classList.contains('mlow')&&!H0.classList.contains('fxoff');const ts=[];
+  const done=()=>{ts.forEach(clearTimeout);ws.slice(0,n).forEach(w=>w.classList.add('on'));ko&&ko.classList.add('kin')};
+  if(!full){ko&&ko.classList.add('kin','kq');done();return done}
+  ko&&ko.classList.add('kwait');eng&&eng.classList.add('tube');
+  ws.slice(0,n).forEach((w,i)=>ts.push(setTimeout(()=>w.classList.add('on'),220+i*40)));ts.push(setTimeout(()=>ko&&ko.classList.add('kin'),Math.min(1400,320+n*40)));return done}
+
 /* ---------- V3 end panel ---------- */
 function countUp(el,to,suf){if(RM()){el.textContent=to+(suf||'');return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(to*k)+(suf||'');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function endPanel(S0,st){if(td()||isPaper()||document.querySelector('#fxsheet.open'))return false;glx();
@@ -123,12 +133,13 @@ function endPanel(S0,st){if(td()||isPaper()||document.querySelector('#fxsheet.op
   const F=LS.get('topikFirst',{d:null,n:0}),first=F.d===day()?F.n:0;const stk=(()=>{const L=LS.get('topikLog',{}),d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();return (L[k]||{}).g||0})();
   const stats=[[first,'','first-try right'],[stk,'',pl(stk,'new sticker','new stickers')],[mins,'',pl(mins,'minute','minutes')],[heard,'','min heard'],[st.n,'',pl(st.n,'day streak 🔥','day streak 🔥')]].filter(x=>x[0]!=null&&x[0]>0).slice(0,4);
   const ov=document.createElement('div');ov.className='sov fxend';
-  ov.innerHTML=`<div class="scard pop"><div class="inkb"></div><div class="fxmas cheer">${mascot('cheer')}</div><p class="ttl2"><span data-w="오늘">오늘</span> <span data-w="학습">학습</span> <span data-w="완료">완료</span>!</p><p class="eng">SESSION CLEAR</p><p class="mini">Tap a word for its meaning.</p>
+  ov.innerHTML=`<div class="scard pop"><div class="inkb"></div><div class="fxmas cheer">${mascot('cheer')}</div><p class="ttl2" title="Tap a word for its meaning"><span data-w="오늘" title="Tap for its meaning">오늘</span> <span data-w="학습" title="Tap for its meaning">학습</span> <span data-w="완료" title="Tap for its meaning">완료</span>!</p><p class="eng">SESSION CLEAR</p>${endSky(heard)}<p class="mini">Tap a word for its meaning.</p>
    <div class="stats">${stats.map((s,i)=>`<div><b data-to="${s[0]}" data-suf="${s[1]}">0${s[1]}</b><small>${s[2]}</small></div>`).join('')}</div>${(()=>{const st2=LS.get('topikStreak',{});return st2.last===day()?'':'<p class="mini stk"><a href="#gym">🔥 Your streak counts once Review + one Gym set are done today.</a></p>'})()}
    <p class="mini">One more, hands-free: 🎒 your Replay playlist (~15 min) on your next walk or commute. It doesn’t count toward your streak.</p>
    <button type="button" class="startbtn pl">🎒 Play my playlist</button><button type="button" class="mini-a ok">Back to Today</button></div>`;
   document.body.appendChild(ov);ov.querySelectorAll('[data-to]').forEach(b=>countUp(b,+b.dataset.to,b.dataset.suf));
-  let skipped=false;ov.querySelector('.scard').addEventListener('pointerdown',()=>{if(skipped)return;skipped=true;ov.querySelectorAll('[data-to]').forEach(b=>b.textContent=b.dataset.to+b.dataset.suf)},true);
+  const G2=endLights(ov,heard);
+  let skipped=false;ov.querySelector('.scard').addEventListener('pointerdown',()=>{if(skipped)return;skipped=true;ov.querySelectorAll('[data-to]').forEach(b=>b.textContent=b.dataset.to+b.dataset.suf);G2()},true);
   ov.querySelectorAll('[data-w]').forEach(s=>s.onclick=()=>{const w=s.dataset.w;window.ENGAGE&&window.ENGAGE.toast(`<b>${w}</b> = ${esc((window.GL||{})[w]||GLX[w])}`);sayW(w)});
   ov.querySelector('.ok').onclick=()=>{ov.remove();location.hash='#home';window.dispatchEvent(new HashChangeEvent('hashchange'))};ov.querySelector('.pl').onclick=()=>{ov.remove();location.hash='#gym-play'};
   whenQuiet(()=>sfx('clear'),3000);return true}

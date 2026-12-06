@@ -13,7 +13,7 @@ const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),today=()=>dk(ne
 if(!LS.get('topikDev',null))LS.set('topikDev',Math.random().toString(36).slice(2,8)+(innerWidth>=1024?'-pc':'-ph'));
 
 /* ---------- M1 ripple (never on Hangul-bearing elements or answer options) ---------- */
-document.addEventListener('pointerdown',e=>{if(off()||H.classList.contains('mlow'))return;const t=e.target.closest&&e.target.closest('button,.startbtn,.nextcard,a.card,.hub,.tk a.tkrow,.clipcard,.wkc,.bnav a,.howrow,.offr');if(!t||t.closest('.opts,.cq,.wf,.iset .chip,#glpop'))return;if(HANGUL.test(t.textContent))return;
+document.addEventListener('pointerdown',e=>{if(off()||H.classList.contains('mlow'))return;const t=e.target.closest&&e.target.closest('button,.startbtn,.nextcard,a.card,.hub,.tk a.tkrow,.clipcard,.wkc,.bnav a,.howrow,.offr');if(!t||t.closest('.opts,.cq,.wf,.iset .chip,#glpop,.game>.btns'))return;if(HANGUL.test(t.textContent))return;
   const r=t.getBoundingClientRect(),cs=getComputedStyle(t);const c=document.createElement('span');c.className='mrip';c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${cs.borderRadius}`;const i=document.createElement('i');i.style.left=(e.clientX-r.left)+'px';i.style.top=(e.clientY-r.top)+'px';c.appendChild(i);document.body.appendChild(c);setTimeout(()=>c.remove(),320)},true);
 
 /* ---------- M2 overlays animate out ---------- */
