@@ -1,0 +1,81 @@
+/* ===== UI round D (unanimous): motion + sleek theme + PC layout. Korean never moves, glows or sits on blur. ===== */
+:root{--r1:12px;--r2:16px;--r3:24px;--sh1:0 1px 2px rgba(10,12,30,.08),0 4px 14px rgba(10,12,30,.06);--sh2:0 8px 28px rgba(10,12,30,.18)}
+/* M1 press + ripple */
+html:not(.fxoff) :is(button,.startbtn,.nextcard,a.card,.hub,.tk a.tkrow,.clipcard,.wkc,.bnav a,.howrow,.offr){transition:transform 140ms var(--e-spring,cubic-bezier(.34,1.56,.64,1)),box-shadow 140ms ease,background-color 160ms ease,border-color 160ms ease}
+html:not(.fxoff) :is(button,.startbtn,.nextcard,a.card,.hub,.tk a.tkrow,.clipcard,.wkc,.howrow,.offr):not(:disabled):active{transform:translateY(2px);transition-duration:80ms}
+.mrip{position:fixed;pointer-events:none;z-index:9993;overflow:hidden}
+.mrip i{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--nc,#00e1ff) 55%,transparent) 0,transparent 70%);animation:mrip 300ms ease-out forwards}
+@keyframes mrip{to{transform:scale(28);opacity:0}}
+/* M2 overlays in/out (the card itself is solid; blur only behind; #glpop exempt) */
+html:not(.fxoff) .sov{animation:sovin 200ms ease both;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html:not(.fxoff) .sov>.scard{animation:scin 220ms var(--e-spring,cubic-bezier(.34,1.56,.64,1)) both;background:var(--card)}
+.sov.sov-out{animation:sovout 160ms ease forwards!important;pointer-events:none}
+.sov.sov-out>.scard{animation:scout 160ms ease forwards!important}
+@keyframes sovin{from{opacity:0}}@keyframes sovout{to{opacity:0}}
+@keyframes scin{from{opacity:0;transform:scale(.94) translateY(8px)}}@keyframes scout{to{opacity:0;transform:scale(.96) translateY(6px)}}
+.etoast{transition:opacity 160ms,transform 160ms}.etoast.out{transform:translate(-50%,8px)}
+#glpop{animation:none!important;transition:none!important}
+/* M3 direction-aware page motion */
+.mslide-r{animation:mslr 200ms var(--e-out,cubic-bezier(.2,.8,.2,1)) both}
+.mslide-l{animation:msll 200ms var(--e-out,cubic-bezier(.2,.8,.2,1)) both}
+.mfade{animation:mfd 180ms ease both}
+@keyframes mslr{from{opacity:.0;transform:translateX(28px)}}@keyframes msll{from{opacity:0;transform:translateX(-28px)}}@keyframes mfd{from{opacity:0}}
+/* M4 word card: Korean fixed; only the meaning panel fades + slides in */
+html:not(.fxoff) .wf .wans:not([hidden]){animation:wans 160ms var(--e-out,cubic-bezier(.2,.8,.2,1)) both}
+@keyframes wans{from{opacity:0;transform:translateY(8px)}}
+html:not(.fxoff) .tk.tdone .tkrow{animation:tkcol 260ms var(--e-out,cubic-bezier(.2,.8,.2,1))}
+@keyframes tkcol{from{min-height:72px;opacity:.6}}
+.mcount{font-variant-numeric:tabular-nums}
+/* M5 idle (Today only, never in a session) */
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.fxmas.ready .eye{transform-box:fill-box;transform-origin:center;animation:blink 7s infinite}
+html.neon .hero{background-size:180% 180%!important;animation:hdrift 20s ease-in-out infinite alternate}
+@keyframes hdrift{from{background-position:0% 40%}to{background-position:100% 60%}}
+body.insession .hero,body.insession .fxmas .eye{animation:none!important}
+/* M6 sleek: glass only on chrome bars (no Korean study text sits on them); gradient border on the hero; focus ring */
+html.neon body:not(.study) :is(.bnav,.topbar,.fxhud){background:color-mix(in srgb,var(--bg) 78%,transparent)!important;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+html.neon body:not(.study) .spill{background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.neon .hero{border:0!important;box-shadow:0 0 0 2px #12131f,0 6px 0 #12131f,0 18px 48px color-mix(in srgb,var(--nm) 30%,transparent)!important}
+html.neon .hero::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(135deg,var(--nc),transparent 40%,var(--nm));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:1}
+:focus-visible{outline:3px solid var(--nc,#00b8d4)!important;outline-offset:2px;border-radius:var(--r1)}
+html.neon :is(.card,.tk,.hub,.thisweek){border-radius:var(--r2)}
+html.neon .scard{border-radius:var(--r3)}
+@media (hover:hover) and (pointer:fine){
+  html:not(.fxoff) :is(.tk,.hub,.clipcard,a.card,.nextcard,.howrow,.offr,.wkc):hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--t1,var(--line)),var(--sh1)}
+  html:not(.fxoff) :is(button,.startbtn):not(:disabled):hover{filter:brightness(1.06)}
+  .bnav a:hover{color:var(--blue)}}
+/* M7 PC layout */
+@media (min-width:1024px){
+  :root{--rail:96px}
+  .bnav{position:fixed!important;left:0;top:0;bottom:0;right:auto!important;width:var(--rail);height:auto!important;flex-direction:column!important;justify-content:flex-start!important;gap:6px;padding:72px 8px 16px!important;border-top:0!important;border-right:1px solid var(--line)}
+  html.neon .bnav{border-right:2px solid var(--inkline)}
+  .bnav a{flex:none!important;padding:10px 4px!important;border-radius:14px}
+  html.neon .bnav a.on::before{top:50%;left:0;width:3px;height:22px;margin:-11px 0 0;border-radius:0 3px 3px 0}
+  body{padding-left:var(--rail);padding-bottom:24px!important}
+  .topbar{left:var(--rail)}
+  .spill:not(.away){left:calc(var(--rail) + 50%)!important;transform:translateX(-50%);width:min(560px,calc(100% - var(--rail) - 48px));right:auto!important}
+  .spill.away{bottom:24px!important}
+  .fxhud{left:var(--rail)}
+  .etoast{bottom:28px!important;left:calc(50% + var(--rail)/2)}
+  body>div:not(#home)>main.wrap,body>div:not(#home)>.wrap{max-width:760px}
+  #home main.home2{max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start;grid-auto-flow:row dense}
+  #home main.home2>.lcol{grid-column:1;position:sticky;top:76px}
+  #home main.home2>.rcol{grid-column:2}
+  #home main.home2>.rcol>.tlh:first-child{margin-top:0}
+  .opts,.passage,.script,.cline,.ihead .iq{max-width:38em}
+  .kbhint{display:inline-flex}}
+.kbhint{display:none;gap:6px;align-items:center;font-size:12px;color:var(--soft);margin:6px 0 0}
+.kbhint kbd{font:700 11px "Chakra Petch",system-ui;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 5px;background:var(--card)}
+/* safety + rules */
+html.fxoff :is(.mrip,.mslide-r,.mslide-l,.mfade){animation:none!important}
+html.fxoff .hero{animation:none!important}
+html.mlow :is(.bnav,.topbar,.fxhud,.spill,.sov){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.mlow .hero{animation:none!important}
+@media (prefers-reduced-motion:reduce){.sov,.sov>.scard,.mslide-r,.mslide-l,.mfade,.wf .wans,.tk.tdone .tkrow,.hero,.fxmas .eye,.mrip i{animation:none!important}}
+/* M8 */
+.devline{margin:6px 0 0}
+
+/* Korean inside overlays appears only after the card has settled (opacity only) */
+html:not(.fxoff) .sov>.scard :is(.ttl2,.ht,.ko,.wl,.wex,.cline,.wm){animation:kfade 120ms linear 200ms both}
+@keyframes kfade{from{opacity:0}}
+.etoast.out{transform:translateX(-50%)!important}

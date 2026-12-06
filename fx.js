@@ -91,7 +91,7 @@ function boot(){if(td()||RM()||LS.get('topikBoot',null)===day()||isPaper())retur
   if(level()==='normal'&&!audioBusy())sfx('boot')}
 
 /* ---------- V10 mascot (original folk-style 도깨비: one small horn, a 방망이 club, friendly face) ---------- */
-function mascot(st){const eyes=st==='sleep'?'<path d="M20 28 q3 2 6 0 M34 28 q3 2 6 0" stroke="#12131f" stroke-width="2" fill="none" stroke-linecap="round"/>':st==='cheer'?'<path d="M20 29 q3 -4 6 0 M34 29 q3 -4 6 0" stroke="#12131f" stroke-width="2.4" fill="none" stroke-linecap="round"/>':'<circle cx="23" cy="28" r="3.2" fill="#12131f"/><circle cx="37" cy="28" r="3.2" fill="#12131f"/><circle cx="24" cy="27" r="1" fill="#fff"/><circle cx="38" cy="27" r="1" fill="#fff"/>';
+function mascot(st){const eyes=st==='sleep'?'<path d="M20 28 q3 2 6 0 M34 28 q3 2 6 0" stroke="#12131f" stroke-width="2" fill="none" stroke-linecap="round"/>':st==='cheer'?'<path d="M20 29 q3 -4 6 0 M34 29 q3 -4 6 0" stroke="#12131f" stroke-width="2.4" fill="none" stroke-linecap="round"/>':'<circle class="eye" cx="23" cy="28" r="3.2" fill="#12131f"/><circle class="eye" cx="37" cy="28" r="3.2" fill="#12131f"/><circle cx="24" cy="27" r="1" fill="#fff"/><circle cx="38" cy="27" r="1" fill="#fff"/>';
   const club=st==='cheer'?'<g transform="rotate(-35 50 46)">':'<g transform="rotate(10 50 46)">';
   return `<svg viewBox="0 0 62 68" role="img" aria-label="도깨비"><path d="M27 10 L30 1 L33 10 Z" fill="#ffe14d" stroke="#12131f" stroke-width="2" stroke-linejoin="round"/>
   <ellipse cx="30" cy="31" rx="21" ry="20" fill="#5ad6c8" stroke="#12131f" stroke-width="2.6"/>
