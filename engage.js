@@ -153,7 +153,7 @@ function paintToday0(){const root=$('home');if(!root||root.hidden)return;const M
     AQ('.impb').onclick=()=>{AQ('.impt').hidden=false;AQ('.impgo').hidden=false};
     AQ('.impgo').onclick=()=>{const ok=importCode(AQ('.impt').value);if(ok){toast('📥 Progress loaded!');setTimeout(()=>location.reload(),800)}else toast('That code didn’t work. Copy it again.')}}}
 window.ENGAGE={credit,buzz,toast,paintToday,streakFix};
-window.addEventListener('hashchange',()=>setTimeout(()=>{wrapBeep();const h=location.hash.slice(1);document.body.classList.toggle('clipson',h==='clips');if(!h||h==='home')paintToday();credit()},70));
-setTimeout(()=>{wrapBeep();paintToday();document.body.classList.toggle('clipson',location.hash==='#clips');const tk=T();if(tk&&tk.au){tk.au.addEventListener('play',()=>document.body.classList.add('audplay'));['pause','ended'].forEach(ev=>tk.au.addEventListener(ev,()=>document.body.classList.remove('audplay')))}},200);
+window.addEventListener('hashchange',()=>setTimeout(()=>{if(!T()||!T().load)return;wrapBeep();const h=location.hash.slice(1);document.body.classList.toggle('clipson',h==='clips');if(!h||h==='home')paintToday();credit()},70));
+const boot=()=>{if(!T()||!window.TODAY||!T().load){setTimeout(boot,100);return}wrapBeep();paintToday();document.body.classList.toggle('clipson',location.hash==='#clips');const tk=T();if(tk&&tk.au){tk.au.addEventListener('play',()=>document.body.classList.add('audplay'));['pause','ended'].forEach(ev=>tk.au.addEventListener(ev,()=>document.body.classList.remove('audplay')))}};setTimeout(boot,200);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.clip .enl');if(t)t.classList.toggle('show')});
 })();
