@@ -232,7 +232,7 @@ function makeBook(cfg){
   const paint=()=>{G.forEach((c,i)=>{const on=done.has(i);card(i).classList.toggle('done',on);q(`[data-j="${i}"]`).classList.toggle('done',on)});
     q('.cnt').textContent=done.size+' / 25 stickers';q('.meter i').style.width=(done.size/25*100)+'%';
     q('.shelf').innerHTML=G.map((c,i)=>`<a href="#${id(i)}" class="${done.has(i)?'got':''}" title="${c.g}">${done.has(i)?S[i].sym:i+n0}</a>`).join('')};
-  const markDone=(i,s,celebrate)=>{const first=!J[i].d[s];J[i].d[s]=1;if(celebrate&&first){beep(true);burst(card(i).querySelector('.jbody'),S[i].sym)}navPaint(i)};
+  const markDone=(i,s,celebrate)=>{const first=!J[i].d[s];J[i].d[s]=1;try{window.dispatchEvent(new CustomEvent('topik:gstep',{detail:{key:cfg.key,i,s}}))}catch(e){}if(celebrate&&first){beep(true);burst(card(i).querySelector('.jbody'),S[i].sym)}navPaint(i)};
   const navPaint=i=>{const j=J[i],c=card(i);c.querySelectorAll('.path button').forEach((b,n)=>{b.classList.toggle('cur',n===j.step);b.classList.toggle('ok',!!j.d[n])});
     const nx=c.querySelector('[data-nav=next]'),pv=c.querySelector('[data-nav=prev]');pv.hidden=j.step===0;
     if(j.step===6)nx.hidden=true;else{nx.hidden=false;nx.textContent=j.d[j.step]?'Next →':'Skip →';nx.classList.toggle('pri',!!j.d[j.step])}};
@@ -266,7 +266,7 @@ function makeBook(cfg){
         <div class="opts" style="margin-top:12px">${shuf([i,...x[3]]).map(o=>`<button type="button" data-c="${o}">${G[o].g}</button>`).join('')}</div><div class="why"></div>`;play(ap+'l'+n)}
     else{const miss=[1,2,3,4,5].filter(n=>!J[i].d[n]);
       if(!done.has(i)&&miss.length){body.innerHTML=`<div class="hook">🏅 <b>Almost!</b> Finish these first, then come back for the sticker:</div><div class="btns">${miss.map(n=>`<button type="button" data-go="${n}">${STEPS[n]}</button>`).join('')}</div>`;return}
-      if(!done.has(i)){done.add(i);store(cfg.store,done);paint();window.dayLog&&window.dayLog('g');window.GSRS&&window.GSRS.add(key,i)}
+      if(!done.has(i)){done.add(i);store(cfg.store,done);paint();window.dayLog&&window.dayLog('g');window.GSRS&&window.GSRS.add(key,i);try{window.dispatchEvent(new CustomEvent('topik:gdone',{detail:{key,i,name:G[i].g}}))}catch(e){}}
       body.innerHTML=`<div class="sticker"><div class="stk-badge">${s.sym}</div><p class="stk-t">Sticker earned: <b>${c.g}</b></p></div>
         <div class="hook">🗣️ <b>Before you look:</b> say out loud (1) what <b>${c.g}</b> means in kid words, and (2) one sentence with it. Then tap to check.</div>
         <details class="test"><summary>👀 Check me</summary><div class="hook">🧠 <b>Remember:</b> ${s.hook}</div><p class="eli5" style="margin-top:8px">${s.eli5}</p>
@@ -450,7 +450,7 @@ const SECTIONS={
 const built={},BUNDLE={b1:'aud_b1.js',b2:'aud_b2.js',vocab:'aud_v.js'},loaded={};
 const loadSounds=sec=>loaded[sec]||(loaded[sec]=new Promise(res=>{const n=$('sndnote');n.hidden=false;const s=document.createElement('script');s.src=BUNDLE[sec];s.onload=s.onerror=()=>{n.hidden=true;res()};document.body.appendChild(s)}));
 window.TK={$,shuf,wait,play,playWait,auBtns,beep,burst,shake,fb,GAMES,load,store,au,setStop};
-const EX=window.EXTRA||{},ALLSEC=['home','review','gym','learn','tests','clips','mockF','l3','l4','l5','l6','mock3','mock4','mock5','mock6','b1','b2','vocab'];let curSec=null;
+const EX=window.EXTRA||{},ALLSEC=['home','review','gym','learn','tests','clips','words','mockF','l3','l4','l5','l6','mock3','mock4','mock5','mock6','b1','b2','vocab'];let curSec=null;
 const route=()=>{const h=decodeURIComponent(location.hash.slice(1));const sec=ALLSEC.find(s=>h===s||h.startsWith(s+'-'))||'home';
   if(curSec&&curSec!==sec&&EX[curSec]&&EX[curSec].leave)EX[curSec].leave();const was=curSec;curSec=sec;
   ['enbtn'].forEach(id=>{const b=$(id);if(b)b.hidden=!['b1','b2','vocab'].includes(sec)});

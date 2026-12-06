@@ -171,9 +171,11 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 function paint(af){const host=af&&af.querySelector('#fx-set');if(!host)return;const lv=LS.get('topikVol',null)||level();
   host.innerHTML=`<div class="fxset"><p><b>🎨 Look</b> <span class="btns" style="display:inline-flex"><button type="button" data-th="neon" aria-pressed="${theme()==='neon'}">🌃 Neon</button><button type="button" data-th="classic" aria-pressed="${theme()==='classic'}">📖 Classic</button></span></p>
    <p><b>🔊 Sounds</b> <select class="fxvol"><option value="off">Off</option><option value="soft">Soft</option><option value="normal">Normal</option></select><br><span class="mini">Never plays over Korean audio or during mocks. Vibration follows this too.</span></p>
+   <p><b>📤 Export met words</b> <button type="button" class="fxexp">Download CSV for Anki</button><br><span class="mini">Words taught in “Words first” since your last export: Korean, dictionary form, meaning, sentence, English, date.</span></p>
    <p><b>🧪 Test-day mode</b> <button type="button" class="fxtdt">${td()?'On: tap to turn off':'Off: tap to turn on'}</button><br><span class="mini">Turns off every effect, sound and the mascot: everything looks like the real paper. Made for week 12.</span></p></div>`;
   host.querySelector('.fxvol').value=td()?'off':lv;host.querySelector('.fxvol').onchange=e=>{LS.set('topikVol',e.target.value);sfx('ok')};
   host.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{LS.set('topikTheme',b.dataset.th);applyMode();host.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  {const xb=host.querySelector('.fxexp');if(xb)xb.onclick=()=>{const n=window.RAMP?window.RAMP.exportCSV():0;window.ENGAGE&&window.ENGAGE.toast(n?`📤 ${n} word${n>1?'s':''} exported.`:'Nothing new since your last export.')}}
   host.querySelector('.fxtdt').onclick=e=>{LS.set('topikTestDay',td()?0:1);applyMode();e.currentTarget.textContent=td()?'On: tap to turn off':'Off: tap to turn on';paintHome()}}
 
 /* ---------- wiring ---------- */

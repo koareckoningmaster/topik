@@ -96,13 +96,13 @@ function scoreData(){const MS=LS.get('topikMS',{}),MK=LS.get('topikMockScore',{}
   const full=(k,lab)=>{if(MS[k]&&MS[k].score!=null)pts.push({v:+MS[k].score,lab})};full('6_0','week-6 paper');full('11_0','week-11 paper');full('12_1','official 96회');
   if(MK.F&&MK.F.total!=null)pts.push({v:+MK.F.total,lab:'full paper'});
   let range=null;const est=(lr,lab)=>({lo:lr+30+10,hi:lr+30+35,lab});
-  if(MS['1_0']&&MS['1_0'].score!=null)range=est(+MS['1_0'].score,'week-1 baseline (estimate)');
+  if(MS['1_0']&&MS['1_0'].score!=null)range=est(+MS['1_0'].score,'starting point (estimate)');
   if(MK['3']&&MK['3'].lr!=null)range=est(+MK['3'].lr,'3급 mock (estimate)');
   const base=MS['1_0']&&MS['1_0'].score!=null?(+MS['1_0'].score+30+22):null;return {last:pts.length?pts[pts.length-1]:null,range,base}}
 /* A8: score bar to 150, inside the hero. Only timed papers move it. */
 function heroScore(){const {last,range,base}=scoreData();const x=v=>Math.max(0,Math.min(100,v/300*100));
   const ticks=`<span class="tick" style="left:${x(120)}%"><i>3급 120</i></span><span class="tick t4" style="left:${x(150)}%"><i>4급 150</i></span>`;
-  if(!last&&!range)return `<a class="hscore empty" href="#home" data-cpjump><span class="hsl">🎯 Your TOPIK score</span><span class="hbar dashed">${ticks}</span><span class="hsn">Week-1 baseline unlocks this ›</span></a>`;
+  if(!last&&!range)return `<a class="hscore empty" href="#home" data-cpjump><span class="hsl">🎯 Your TOPIK score</span><span class="hbar dashed">${ticks}</span><span class="hsn">Your starting point (week 1, day 4) unlocks this ›</span></a>`;
   return `<div class="hscore"><span class="hsl">🎯 Your TOPIK score</span>${last?`<b class="hsv" data-to="${last.v}">${last.v}</b>`:`<b class="hsv">${range.lo}–${range.hi}</b>`}<span class="hbar">${ticks}${range&&!last?`<span class="rng" style="left:${x(range.lo)}%;width:${x(range.hi)-x(range.lo)}%"></span>`:''}${last?`<span class="dot" style="left:${x(last.v)}%"></span>`:''}</span><span class="hsn">${last?`${esc(last.lab)}${base!=null?` · ${last.v-base>=0?'+':''}${last.v-base} since baseline`:''}`:`estimated from your ${esc(range.lab.replace(/ \(estimate\)/,''))}`} · only timed papers count</span></div>`}
 window.HEROSCORE=heroScore;
 

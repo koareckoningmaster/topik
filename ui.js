@@ -43,6 +43,7 @@ function today(){const root=$('home');if(!root||root.hidden)return;const main=ro
   // A9 + B7: "THIS WEEK" card directly under the hero: score bar to 150, then the week cells
   const hero=root.querySelector('.hero');if(hero){let tw=root.querySelector('.thisweek');if(!tw){tw=document.createElement('section');tw.className='card thisweek';tw.innerHTML='<h3 class="tlh">This week</h3>';hero.after(tw)}
     const hs=hero.querySelector('.hscore');if(hs){const old=tw.querySelector('.hscore');old&&old.remove();tw.appendChild(hs)}
+    if(window.RAMP){let wl=tw.querySelector('.wlines');if(!wl){wl=document.createElement('div');wl.className='wlines';tw.appendChild(wl)}wl.innerHTML=window.RAMP.weekLines(M).map(x=>`<p class="mini">${x}</p>`).join('')}
     if(!tw.querySelector('.wkstrip')){const cells=weekCells(M);if(cells.length){tw.insertAdjacentHTML('beforeend',`<div class="wkstrip" role="list" aria-label="This week">${cells.map(c=>`<a role="listitem" class="wkc ${c.done?'on':''}" href="${c.href}" ${c.jump?'data-jump="1"':''}><span class="wkv">${c.ic&&window.ICON?`<span class="wki icot t-${c.t}">${window.ICON(c.ic)}</span>`:''}${c.v}</span><span class="wkl">${c.l}</span></a>`).join('')}</div>`);
       tw.querySelectorAll('.wkc[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const c=main.querySelector('.tk.cpk');c&&c.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})})}}}
   // B5: timer button on official-paper checkpoint cards
@@ -54,7 +55,7 @@ function weekCells(M){const c=[];const neon=document.documentElement.classList.c
   const WW=LS.get('topikWW',{});
   if(M.wk>=4)c.push({v:'53',ic:neon&&'write',t:'m',l:WW.w53===M.wk?'✓ done':'essay',done:WW.w53===M.wk,href:'#l3-w53'});
   if(M.wk>=7)c.push({v:'54',ic:neon&&'write',t:'m',l:WW.w54===M.wk?'✓ done':'essay',done:WW.w54===M.wk,href:'#l6-e54'});
-  if(M.wk<4){const n=weekLogs(M,'w');c.push({v:neon?'':'✍️',ic:neon&&'write',t:'m',l:n?'✓ writing':'writing',done:n>0,href:'#l3-w51'})}
+  if(M.wk>=2&&M.wk<4){const n=weekLogs(M,'w');c.push({v:neon?'':'✍️',ic:neon&&'write',t:'m',l:n?'✓ writing':'writing',done:n>0,href:'#l3-w51'})}
   if(M.cps&&M.cps.length){const open=M.cpOpen.length;c.push({v:neon?'':'📌',ic:neon&&'checkpoint',t:'y',l:open?'checkpoint':'✓ checkpoint',done:!open,href:'#home',jump:1})}
   return c}
 

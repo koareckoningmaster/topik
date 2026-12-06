@@ -325,3 +325,20 @@ h1.pt>.lic .ico{width:22px;height:22px}
 .cptmr .tnx.due{background:light-dark(#111,#eceef5);color:light-dark(#fff,#111318)}
 .cptmr .tpn,.cptmr .tnote,.cptmr .tcx{color:light-dark(#555,#a3a9b8)}
 .fxend .stk{margin:4px 0 8px}
+
+/* ===== ramp ===== */
+.wf{text-align:center}
+.wf .wfh{display:flex;justify-content:space-between;align-items:center;font:700 12px/1.4 "Chakra Petch",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+.wf .wfw{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 10px}
+.wf .wl{font-size:34px;font-family:"Noto Sans KR",sans-serif}
+.wf .wsf{font-size:16px;color:var(--soft)}.wf .wir{color:var(--coral);font-weight:700}
+.wf .wm{font-size:18px;font-weight:700;margin:10px 0 6px}
+.wf .wex{font-size:17px}.wf .wex mark{background:#ffe66d;color:#12131f;border-radius:4px;padding:0 2px}
+.wf .wq{font-size:20px;line-height:1.6;margin:10px 0}
+.wf .wrev{margin:10px auto;display:block;min-height:48px;min-width:200px}
+.wf .wfn{margin-top:12px}
+.caught{margin-top:8px}.caught .cw{min-height:32px;padding:0 10px;margin:2px;border-radius:10px;font-weight:700}
+.thisweek .wlines p{margin:6px 0 0}
+.gs.preteaching>.btns{display:none}
+.wf .wpr{font-size:15px;color:var(--soft);margin:4px 0}
+.prl{margin:-2px 0 6px 12px;color:var(--soft)}

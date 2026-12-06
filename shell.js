@@ -9,8 +9,8 @@ const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').match
 /* ---------- section → tab ---------- */
 const TABS=[['home','🏠','Today'],['review','🔁','Review'],['gym','🎧','Gym'],['learn','📚','Learn'],['tests','📝','Tests']];
 const tabOf=sec=>sec==='home'?'home':sec==='review'?'review':sec==='gym'?'gym':/^(mock|tests)/.test(sec)?'tests':'learn';
-const TITLE={home:'Today',review:'Review',gym:'Listening gym',learn:'Learn',tests:'Tests',clips:'Clips',l3:'3급 units',l4:'4급 units',l5:'5급 units',l6:'6급 units',b1:'Grammar 1–25',b2:'Grammar 26–50',vocab:'Ad words',mock3:'3급 mock',mock4:'4급 mock',mock5:'5급 mock',mock6:'6급 mock',mockF:'Full paper'};
-const secOf=h=>{h=h||'home';const all=['home','review','gym','learn','tests','clips','mockF','l3','l4','l5','l6','mock3','mock4','mock5','mock6','b1','b2','vocab'];return all.find(s=>h===s||h.startsWith(s+'-'))||'home'};
+const TITLE={home:'Today',review:'Review',gym:'Listening gym',learn:'Learn',tests:'Tests',clips:'Clips',words:'Words first',l3:'3급 units',l4:'4급 units',l5:'5급 units',l6:'6급 units',b1:'Grammar 1–25',b2:'Grammar 26–50',vocab:'Ad words',mock3:'3급 mock',mock4:'4급 mock',mock5:'5급 mock',mock6:'6급 mock',mockF:'Full paper'};
+const secOf=h=>{h=h||'home';const all=['home','review','gym','learn','tests','clips','words','mockF','l3','l4','l5','l6','mock3','mock4','mock5','mock6','b1','b2','vocab'];return all.find(s=>h===s||h.startsWith(s+'-'))||'home'};
 
 /* ---------- build chrome ---------- */
 const nav=document.createElement('nav');nav.className='bnav';nav.setAttribute('aria-label','Main');
