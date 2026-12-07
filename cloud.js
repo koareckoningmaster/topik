@@ -17,7 +17,8 @@ const API=()=>(TEST&&LG(K.api))||'https://api.github.com';
 const RAWHOST=()=>(TEST&&LG(K.api))?new URL(LG(K.api)).host:'gist.githubusercontent.com';
 const DESC='TOPIK Picture Book sync (auto, do not edit)';
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const LABEL=IOS?'iPhone':/Android/i.test(navigator.userAgent)?'Android':'PC';
+const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const LABEL=IPAD?'iPad':IOS?'iPhone':/Android/i.test(navigator.userAgent)?'Android':/Mac/.test(navigator.platform||'')?'Mac':'PC';
 const FILE_RE=/^dev-[A-Za-z]{2,8}-[a-z0-9]{4}\.json$/;
 const BOX=new Set(S.BOXMAP),ARRMAP=new Set(['topikSetProg','topikSteps']);
 const DAY=864e5;
@@ -251,8 +252,9 @@ function expiry(){const c=JG(K.conn,null);if(!c||!c.at)return null;return c.at+3
 function lineText(){if(!LG(K.tok)&&LG(K.gist))return '⚠️ '+MSG.notoken;if(!connected())return null;const s=st();if(s.err)return '⚠️ '+(MSG[s.err]||MSG.fails);if((s.notes||[]).includes('update'))return '⚠️ Your other device has a newer app. Close and reopen this app to update it.';if((s.notes||[]).includes('newplan'))return '⚠️ Your other device started a fresh plan, so I’m not mixing them.';const ex=expiry();
   if(ex&&ex-Date.now()<30*DAY)return `🔑 Your sync key ends on ${new Date(ex).toLocaleDateString(undefined,{month:'short',day:'numeric'})}. Make a new one in ⚙️.`;
   const devs=Object.values(s.devs||{});const stale=devs.find(d=>d.at&&Date.now()-d.at>3*DAY);
-  const names=[LG(K.label)||LABEL,...devs.filter(d=>Date.now()-d.at<30*DAY).map(d=>d.label)];
-  let t=`☁️ Synced ${ago(s.ok)} · ${[...new Set(names)].join(' + ')}`;if(s.upd&&Date.now()-s.upd<10*60000)t+=` · Updated from ${s.updFrom}`;if(stale)t+=` · ${stale.label} last synced ${ago(stale.at)}`;return t}
+  const names=[LG(K.label)||LABEL,...devs.filter(d=>Date.now()-d.at<30*DAY).map(d=>d.label)];const cnt={};names.forEach(n=>cnt[n]=(cnt[n]||0)+1);
+  const shown=Object.entries(cnt).map(([n,c])=>c>1?`${c} ${n}s`:n);
+  let t=`☁️ Synced ${ago(s.ok)} · ${shown.join(' + ')}`;if(s.upd&&Date.now()-s.upd<10*60000)t+=` · Updated from ${s.updFrom}`;if(stale)t+=` · ${stale.label} last synced ${ago(stale.at)}`;return t}
 function paint(){const home=document.querySelector('#home');if(home){let l=home.querySelector('.cloudl');const t=lineText();
     if(!t){l&&l.remove()}else{if(!l){const host=home.querySelector('.thisweek');if(host){l=document.createElement('p');l.className='mini cloudl';host.appendChild(l)}}if(l)l.textContent=t}}
   panel()}
