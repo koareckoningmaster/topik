@@ -95,9 +95,10 @@ function syncPanel(){const host=document.getElementById('fx-set');if(!host||host
 
 /* ---------- M8 + D1 + D3 lines on Today ---------- */
 function todayLines(){const tw=document.querySelector('#home .thisweek');if(!tw||tw.querySelector('.devline'))return;const main=LS.get('topikMain',null),M=window.TODAY&&window.TODAY();const L=[];
-  if(main===false)L.push(`<p class="mini devline">📱💻 Not your main device: when you finish, <button type="button" class="mini-a sendt">📤 Send today to my main device</button></p>`);
+  if(window.CLOUD&&window.CLOUD.connected&&window.CLOUD.connected()){/* auto-sync shows its own line */}
+  else if(main===false)L.push(`<p class="mini devline">📱💻 Not your main device: when you finish, <button type="button" class="mini-a sendt">📤 Send today to my main device</button></p>`);
   else if(main===true)L.push(`<p class="mini devline">⭐ Main device · did a session on your other device? <button type="button" class="mini-a impo">📥 Import from my other device</button></p>`);
-  else L.push(`<p class="mini devline">📱💻 Switching between phone and PC? Progress is saved per device: ⚙️ → 📲 App &amp; habits → 🔁 Phone ↔ PC.</p>`);
+  else L.push(`<p class="mini devline">📱💻 Using more than one device? Turn on ☁️ Auto-sync: ⚙️ → 📲 App &amp; habits.</p>`);
   if(innerWidth>=1024&&M){const g=[];if(M.essayDue)g.push('✍️ this week’s 53/54');if(M.cpOpen&&M.cpOpen.length)g.push('📌 checkpoint timer');if(g.length)L.push(`<p class="mini devline">💻 Good device today for: ${g.join(' · ')}</p>`)}
   tw.insertAdjacentHTML('beforeend',L.join(''));const s=tw.querySelector('.sendt');if(s)s.onclick=async()=>{const c=await exportAll(true);try{await navigator.clipboard.writeText(c);toast('📤 Today copied. On your main device: Today → 📥 Import from my other device.')}catch(e){prompt('Copy this code:',c)}LS.set('topikMoved',{d:new Date().toLocaleDateString(),dev:'main device',dir:'out'})};
   const im=tw.querySelector('.impo');if(im)im.onclick=async()=>{const c=prompt('Paste the code from your other device:');if(!c)return;const ok=await importMerge(c);toast(ok?'📥 Merged!':'That code didn’t work.');if(ok)setTimeout(()=>location.reload(),700)}}

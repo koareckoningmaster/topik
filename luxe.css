@@ -117,7 +117,7 @@ html:not(.fxoff):not(.moff) .opts button.right::before{content:"";position:absol
 .wline{position:relative;margin:12px 0 0}
 .wtrack{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding:18px 2px 2px;scrollbar-width:none;position:relative}
 .wtrack::before{content:"";position:absolute;left:12px;right:12px;top:26px;height:4px;border-radius:2px;background:linear-gradient(90deg,#3a7be0 0 45%,#8b7bff 45%)}
-.ws{flex:1 0 28px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none!important;border:0!important;box-shadow:none!important;padding:0;min-height:40px;position:relative;z-index:1;color:var(--soft)}
+.ws::after{content:"";position:absolute;inset:-4px -6px}.ws{flex:1 0 28px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none!important;border:0!important;box-shadow:none!important;padding:0;min-height:40px;position:relative;z-index:1;color:var(--soft)}
 .ws i{width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid #3a7be0;box-sizing:border-box}
 .ws.done i{background:var(--ok);border-color:var(--ok)}.ws.miss i{background:var(--card)}
 .ws.junc i{width:16px;height:16px;border-color:#ffe14d}
