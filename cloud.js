@@ -29,7 +29,7 @@ const ep=()=>LG('topikStart')||'';
 const rnd4=()=>{const a=new Uint8Array(4);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
 function myId(){let id=LG(K.dev);if(!id||!/^[a-z0-9]{4}$/.test(id)){id=rnd4();LSET(K.dev,id);LSET(K.label,LABEL)}return id}
 const myFile=()=>`dev-${LG(K.label)||LABEL}-${myId()}.json`;
-function reidentify(){const old=LG(K.dev)?myFile():null;if(old)LSET(K.old,old);LSET(K.dev,rnd4());LSET(K.label,LABEL);LSET(K.seq,'0');LDEL(K.hash);LDEL(K.etag);LSET(K.ep,ep());LDEL('tpbsync.cp');return idbClear('base:').then(()=>idbClear('mine:'))}
+function reidentify(){const old=LG(K.dev)?myFile():null;if(old)LSET(K.old,old);LSET(K.dev,rnd4());LSET(K.label,LABEL);LSET(K.seq,'0');LDEL(K.hash);LDEL(K.etag);LSET(K.ep,ep());LDEL('tpbsync.cp');JSV(K.st,{});return idbClear('base:').then(()=>idbClear('mine:')).then(()=>idbClear('snap:')).then(()=>idbClear('gistcache'))}
 
 /* ---------- IndexedDB (bases, snapshots, gist cache). No fallback: if IDB fails, auto-sync stays off ---------- */
 let dbp=null;
