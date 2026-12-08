@@ -78,7 +78,7 @@ window.CPTIMER=timer;
 
 /* ---------- A18 empty states, A19 tests hub, A22 grammar chips, A17 rail ---------- */
 function route(){const h=hash(),sec=h.split('-')[0];const root=$(sec);if(!root||root.hidden)return;
-  if(sec==='review'){const g=root.querySelector('main .card .game');if(g&&!g.children.length&&!root.querySelector('.gsbox')){const card=g.closest('.card');const S=LS.get('topikSession',null);
+  if(sec==='review'){const g=root.querySelector('main .card .game');if(g&&!g.children.length&&root.querySelector('.gsbox,.qqbox,.wqbox')){g.closest('.card').hidden=true}else if(g&&!g.children.length&&!root.querySelector('.gsbox,.qqbox,.wqbox')){const card=g.closest('.card');const S=LS.get('topikSession',null);
     card.classList.add('empty');card.innerHTML=`<div class="emp">${window.FXMASCOT?window.FXMASCOT('sleep'):'😴'}<h3>All clear.</h3><p>Misses land here and come back right before you'd forget them. Next check-in: tomorrow.</p><a class="startbtn" href="#home">${S?'↩ Back to the session':'Back to Today'}</a></div>`;const nb=root.querySelector('main>.btns');nb&&nb.remove()}}
   if(sec==='learn'){root.querySelectorAll('.hub').forEach(hb=>{const pn=hb.querySelector('.pn');if(!pn||!/^0\//.test(pn.textContent))return;const f=hb.getAttribute('href')==='#b1'?'Start: -다가 →':'Start here →';const pr=hb.querySelector('.prow');if(pr)pr.outerHTML=`<span class="startl">${f}</span>`})}
   if(sec==='tests'){const M=window.TODAY&&window.TODAY();if(!M)return;const tk=LS.get('topikMocksTaken',[]).map(String),MK=LS.get('topikMockScore',{});const due={3:5,4:9,F:12};

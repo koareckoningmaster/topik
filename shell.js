@@ -40,6 +40,7 @@ function learn(root){const wk=(window.TODAY?window.TODAY().wk:1);
   ${hubCard('#l5','📕','5급 units','Bonus · questions 31–41',bar(a5,b5),'bonus')}
   ${hubCard('#l6','📓','6급 units','Bonus · 41–50 + essay 54',bar(a6,b6),'bonus')}
   <h3 class="tlh">Words &amp; listening extras</h3>
+  ${hubCard('#words-mine','📋','My words','Everything you’ve met, with English and 🔊. Look things up anytime.','')}
   ${hubCard('#vocab','🛍️','Ad words','The 광고 rooms behind 읽기 5–8 (what is this ad for?)','')}
   ${hubCard('#gym-spoken','🗣️','Spoken endings','-잖아요, -거든요, -더라고요…','')}
   ${hubCard('#gym-topics','🎯','Topic packs','5 recordings on one topic','')}
@@ -87,6 +88,7 @@ function finish(){const S0=getS();LS.set(SK,null);if(window.ENGAGE){window.ENGAG
   ov.innerHTML=`<div class="scard pop"><div class="big">🎉</div><h2 class="ht">Session done!</h2><p>${st.n>1?`🔥 <b>${st.n}-day streak.</b> `:''}Sleeping on it is part of learning.</p><p>One more, hands-free: 🎒 your Replay playlist (~15 min) on your next walk or commute. It doesn’t count toward your streak, so a missed walk never breaks it.</p><button type="button" class="startbtn pl">🎒 Play my playlist</button><button type="button" class="mini-a ok">Back to Today</button></div>`;
   document.body.appendChild(ov);ov.querySelector('.ok').onclick=()=>{ov.remove();location.hash='#home';window.dispatchEvent(new HashChangeEvent('hashchange'))};ov.querySelector('.pl').onclick=()=>{ov.remove();location.hash='#gym-play'}}
 window.SESSION={start:startSession,next,finish};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#home [data-start-session]');if(b)startSession()});
 let lastDone=null,lastKey='',showWhy=false;
 function paintPill(){const S=getS();if(!S){pill.hidden=true;document.body.classList.remove('insession','onstep','hasresume');lastKey='';return}
   const id=S.steps[S.i];const t=task(id);if(!t){pill.hidden=true;return}
@@ -120,7 +122,6 @@ function onRoute(){const h=decodeURIComponent(location.hash.slice(1)),sec=secOf(
   const tt=document.querySelector('.ttx');if(tt)tt.textContent=TITLE[sec]||'';const bk=document.querySelector('.topbar .back');if(bk)bk.hidden=['home','review','gym','learn','tests'].includes(sec);
   document.body.classList.remove('toolsopen');
   setTimeout(()=>{const root=$(sec);anim(root);
-    if(sec==='home'){const b=root.querySelector('[data-start-session]');if(b)b.onclick=startSession}
     const gm=h.match(/^gym-set-(\w+)/);if(gm){const a=root.querySelector('[data-set="'+gm[1]+'"]');if(a)a.click()}
     if(h==='gym-play'){const b=root.querySelector('.plmk');if(b&&!root.querySelector('.plout audio'))b.click()}
     if(h==='gym-play'||h==='gym-spoken'||h==='gym-topics'){const el=h==='gym-play'?$('gym-play'):root.querySelector(h==='gym-spoken'?'[data-sp]':'[data-tp]');if(el)el.closest('section').scrollIntoView({block:'start'})}

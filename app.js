@@ -213,6 +213,8 @@ const STEPS=['👀 Watch','🪜 Ladder','🎮 Play','🤔 Spot it','🧩 Build',
 function makeBook(cfg){
   const {key,G,S,GM,L,Q,ap,n0,root}=cfg;const B={key};const STG={};
   let done=load(cfg.store);const J=G.map(()=>({step:0,d:[0,0,0,0,0,0,0]}));
+  /* Round H: remember which grammar you've watched (H4 drill gate) and which scenes (H5 first-meeting English) */
+  const GWK='topikGW_'+cfg.key,GWSK='topikGWS_'+cfg.key;let gw=load(GWK),gws=load(GWSK);J.forEach((j,i)=>{if(gw.has(i)||done.has(i))j.d[0]=1});
   const id=i=>`${key}-${i+n0}`;const card=i=>$(id(i));
   root.innerHTML=`<header class="wrap">
     <h1>${cfg.title}</h1><p class="sub">${cfg.sub}</p>
@@ -232,7 +234,7 @@ function makeBook(cfg){
   const paint=()=>{G.forEach((c,i)=>{const on=done.has(i);card(i).classList.toggle('done',on);q(`[data-j="${i}"]`).classList.toggle('done',on)});
     q('.cnt').textContent=done.size+' / 25 stickers';q('.meter i').style.width=(done.size/25*100)+'%';
     q('.shelf').innerHTML=G.map((c,i)=>`<a href="#${id(i)}" class="${done.has(i)?'got':''}" title="${c.g}">${done.has(i)?S[i].sym:i+n0}</a>`).join('')};
-  const markDone=(i,s,celebrate)=>{const first=!J[i].d[s];J[i].d[s]=1;try{window.dispatchEvent(new CustomEvent('topik:gstep',{detail:{key:cfg.key,i,s}}))}catch(e){}if(celebrate&&first){beep(true);burst(card(i).querySelector('.jbody'),S[i].sym)}navPaint(i)};
+  const markDone=(i,s,celebrate)=>{const first=!J[i].d[s];J[i].d[s]=1;if(s===0&&!gw.has(i)){gw.add(i);store(GWK,gw)}try{window.dispatchEvent(new CustomEvent('topik:gstep',{detail:{key:cfg.key,i,s}}))}catch(e){}if(celebrate&&first){beep(true);burst(card(i).querySelector('.jbody'),S[i].sym)}navPaint(i)};
   const navPaint=i=>{const j=J[i],c=card(i);c.querySelectorAll('.path button').forEach((b,n)=>{b.classList.toggle('cur',n===j.step);b.classList.toggle('ok',!!j.d[n])});
     const nx=c.querySelector('[data-nav=next]'),pv=c.querySelector('[data-nav=prev]');pv.hidden=j.step===0;
     if(j.step===6)nx.hidden=true;else{nx.hidden=false;nx.textContent=j.d[j.step]?'Next →':'Skip →';nx.classList.toggle('pri',!!j.d[j.step])}};
@@ -241,7 +243,9 @@ function makeBook(cfg){
     const tiles=card(i).querySelectorAll(`[data-tile^="${k2}_"]`);tiles.forEach(t=>t.classList.remove('on'));
     if(mode==='full'){play(ap+'e'+i+'_'+sc.ex);for(let j=0;j<sc.t.length;j++){if(tok!==stg.token)return;tiles.forEach((t,n)=>t.classList.toggle('on',n===j));await Promise.all([stg.run(sc.st[j],tok),wait(650)])}}
     else{for(let j=0;j<sc.t.length;j++){if(tok!==stg.token)return;tiles.forEach((t,n)=>t.classList.toggle('on',n===j));await Promise.all([playWait(ap+'c'+k2+'_'+j),stg.run(sc.st[j],tok)]);await wait(350)}}
-    if(tok===stg.token){tiles.forEach(t=>t.classList.remove('on'));if(J[i].step===0)markDone(i,0,false)}
+    if(tok===stg.token){tiles.forEach(t=>t.classList.remove('on'));if(J[i].step===0)markDone(i,0,false);
+      /* H5: first watch of this scene → its whole-sentence English opens, static, below the Korean */
+      if(!gws.has(k2)){gws.add(k2);store(GWSK,gws);const ms=card(i).querySelectorAll('details.mean');if(ms[k])ms[k].open=true}}
   }
   function renderStep(i){
     const c=G[i],s=S[i],st=J[i].step,body=card(i).querySelector('.jbody');
@@ -301,10 +305,14 @@ function makeBook(cfg){
       if(okk){markDone(i,5,true);window.GSRS&&window.GSRS.add(key,i)}else{beep(false);window.GSRS&&window.GSRS.miss(key,i)}return}
   });
   /* drill */
-  let deck=shuf(G.map((c,i)=>i)),dShown=false,dKnown=0,dStage=null;
+  /* H4: the drill only uses grammar you've watched, and needs at least 2 to compare */
+  const elig=()=>G.map((c,i)=>i).filter(i=>gw.has(i)||done.has(i));
+  let deck=shuf(elig()),dShown=false,dKnown=0,dStage=null;
   const dPlay=async()=>{if(!dStage)return;claimStage(dStage);dStage.reset();const tok=dStage.token;await wait(300);for(const s of dStage.sc.st){if(tok!==dStage.token)return;await Promise.all([dStage.run(s,tok),wait(700)])}};
   const dRender=()=>{const st=q('.dstage');
-    if(!deck.length){st.innerHTML=`<div class="dans"><div class="g">다 했어요! 🎉</div><p>All 25 remembered. Do it once more later, then again tomorrow morning.</p><button class="pri big" type="button" data-dre>↺ Shuffle and restart</button></div>`;dStage=null;return}
+    if(elig().length<2){st.innerHTML=`<div class="dans"><p style="font-size:18px;font-weight:700">🔒 Learn it first</p><p>This drill mixes the grammar you’ve already met. Watch at least 2 grammar journeys (▶ Watch word by word), then come back.</p><p class="mini">Ready now: ${elig().length} of ${G.length}</p></div>`;dStage=null;return}
+    if(dKnown===0&&!dShown&&deck.length<elig().length)deck=shuf(elig());
+    if(!deck.length){st.innerHTML=`<div class="dans"><div class="g">다 했어요! 🎉</div><p>All ${elig().length} remembered. Do it once more later, then again tomorrow morning.</p><button class="pri big" type="button" data-dre>↺ Shuffle and restart</button></div>`;dStage=null;return}
     const i=deck[0],s=S[i],sc=s.sc[0];
     st.innerHTML=`<p class="stat">Cards left: ${deck.length} · Known: ${dKnown}</p><div class="sbox dbox"></div><div class="btns" style="justify-content:center"><button type="button" data-dagain>▶ Watch again</button></div>
       ${dShown?`<div class="dans"><div class="sym">${s.sym}</div><div class="g">${G[i].g}</div><p style="font-size:18px;font-weight:700">${s.eli5}</p><div class="tiles" style="justify-content:center">${tilesHTML(i,0,sc)}</div>${auBtns(ap+'e'+i+'_'+sc.ex)}
@@ -317,7 +325,7 @@ function makeBook(cfg){
     if(t.closest('[data-dflip]')){dShown=true;dRender();play(ap+'e'+deck[0]+'_'+S[deck[0]].sc[0].ex)}
     if(t.closest('[data-dok]')){deck.shift();dKnown++;dShown=false;dRender()}
     if(t.closest('[data-dno]')){const x=deck.shift();deck.splice(Math.min(3,deck.length),0,x);dShown=false;dRender()}
-    if(t.closest('[data-dre]')){deck=shuf(G.map((c,i)=>i));dKnown=0;dShown=false;dRender()}});
+    if(t.closest('[data-dre]')){deck=shuf(elig());dKnown=0;dShown=false;dRender()}});
   /* listening game */
   let lOrder=shuf(L.map((x,i)=>i)),lPos=0,lRight=0,lDone=false,lOpts=[];
   const lRender=()=>{const st=q('.lstage');

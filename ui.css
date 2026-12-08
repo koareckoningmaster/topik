@@ -350,3 +350,32 @@ h1.pt>.lic .ico{width:22px;height:22px}
 .cloudp .cdevs{padding-left:18px}.cloudp .cconf{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}
 #home .cloudl{margin:10px 0 0;color:var(--soft);font-size:12px}
 @media (min-width:560px){html .opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ===== Round H: first-meeting cards ===== */
+.wf.qs .wq{font-family:"Noto Sans KR",var(--fk,sans-serif);font-weight:500;font-size:20px;line-height:1.6;text-align:center;word-break:keep-all;margin:6px 0 0}
+.wf .qen{font-size:15px;color:var(--soft);text-align:center;margin:6px 0 10px}
+.qbk{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;margin:12px 0}
+.qbk .tile.qch{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:44px;padding:6px 10px;border-radius:12px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none;transform:none!important;translate:none!important;animation:none!important;cursor:pointer;max-width:100%}
+.qbk .tile.qch .k{font-family:"Noto Sans KR",var(--fk,sans-serif);font-size:17px;font-weight:700;line-height:1.3}
+.qbk .tile.qch .e{font-size:12.5px;color:var(--soft);line-height:1.3}
+.qbk .tile.qch .wd{font:400 12.5px/1.4 "Noto Sans KR",sans-serif;font-style:normal;color:var(--soft)}
+.qbk .tile.qch .sn{font-size:10.5px;font-weight:700;color:var(--ok)}
+.qbk .tile.qch.on{outline:2px solid var(--blue);outline-offset:1px}
+.qpv{background:var(--panel,var(--card));border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:4px 0 10px}
+.qpv .qpl{margin:0 0 4px;font:700 11px/1.2 "Chakra Petch",system-ui,sans-serif;letter-spacing:2px;color:var(--soft)}
+.qpv .qpr{margin:0;font-size:12.5px;font-weight:600;line-height:1.5}.qpv .ar{color:var(--soft);font-weight:400}
+.wf.pre .wm{font-size:18px;font-weight:600;color:var(--ink);text-align:center;margin:8px 0}
+.wemo{font-size:1.15em}
+.wexb{background:var(--panel,var(--card));border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left}
+.wexb .wex{font-size:16px;margin:0 0 4px}.wexb .btns{justify-content:flex-start;margin:6px 0 0}
+.whl{font-weight:700;text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:3px;background:none}
+.wkn{display:grid!important;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:8px}.wkn button{min-height:52px}
+@media (min-width:768px){.wf.qs,.wf.pre{max-width:560px;margin-left:auto;margin-right:auto}}
+/* My words */
+.mwmode{justify-content:flex-start;gap:6px}.mwmode [aria-pressed="true"]{background:var(--blue);color:#fff;color:light-dark(#fff,#071022)}
+.mws{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:10px 0;position:sticky;top:calc(var(--tbh,54px) + 6px);z-index:2}
+.mwl .tlh{margin:12px 0 4px}
+.mwr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;min-height:64px;padding:12px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);margin:6px 0}
+.mwr .mk{margin:0;font-size:17px;font-weight:700}.mwr .mm{margin:2px 0 0;font-size:14px;color:var(--ink)}.mwr .mx{margin:2px 0 0;font-size:13px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mwr .mwa{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.mwr .mwa small{font:600 11px/1 "Chakra Petch",system-ui,sans-serif;color:var(--soft)}
+.mwr .mwa button{min-width:44px;min-height:44px}
+@media (min-width:768px){.mwl{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}.mwl>.sec,.mwl>.tlh,.mwl>p,.mwl>.mwr.gram{grid-column:1/-1}}
